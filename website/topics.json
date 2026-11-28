@@ -2981,7 +2981,7 @@
           }
         ]
       },
-      "tocFigure": "cloud-1833/CLOUD-1833-growth-TOC.png",
+      "tocFigure": "cloud-1833/CLOUD-1833-growth-TOC.svg",
       "tocSource": "studies/cloud-1833/source/cloud_growth_toc.py"
     },
     {
@@ -3044,8 +3044,104 @@
         "companions": [],
         "relations": []
       },
-      "tocFigure": "dunne-cloud/formation-toc.png",
+      "tocFigure": "dunne-cloud/formation-toc.svg",
       "tocSource": "studies/dunne-cloud/monte-carlo/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/index.md",
+      "title": "Two mechanisms fit the 220 nm β-ocimene residue and predict different losses at 60 nm",
+      "topic": "condensation",
+      "also": [
+        "partitioning",
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "liu-terpene",
+        "runs": [
+          "liu-terpene-residues"
+        ],
+        "companions": [
+          "docs/studies/literature/evaporation-and-uptake/liu-terpene/sources.md",
+          "docs/studies/literature/evaporation-and-uptake/liu-terpene/chamber.md",
+          "docs/studies/literature/evaporation-and-uptake/liu-terpene/size-test.md",
+          "docs/studies/literature/evaporation-and-uptake/liu-terpene/viscosity.md",
+          "docs/studies/literature/evaporation-and-uptake/liu-terpene/cloud.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/condensation.md",
+            "label": "Gas–particle mass transfer"
+          },
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Cloud activation in a rising parcel"
+          }
+        ]
+      },
+      "tocFigure": "liu-terpene/toc.svg",
+      "tocSource": "scripts/liu_terpene_toc.py"
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/compare_residues.py",
+      "title": "Compare the 220 nm ocimene measurements with two 60 nm forecasts",
+      "topic": "condensation",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/sources.md",
+      "title": "What the published diameters tell us about evaporation",
+      "topic": "chambers",
+      "also": [
+        "verification-scientific"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/chamber.md",
+      "title": "Both acyclic aerosols retain more volume in the common-size reconstruction",
+      "topic": "condensation",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/size-test.md",
+      "title": "A 60 nm ocimene cohort could separate internal mixing from lower volatility",
+      "topic": "condensation",
+      "also": [
+        "partitioning"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/viscosity.md",
+      "title": "Dry farnesene viscosity constrains overnight loss more closely than early loss",
+      "topic": "partitioning",
+      "also": [
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/cloud.md",
+      "title": "Larger residues can activate more particles, but lower water affinity can reverse the effect",
+      "topic": "parcels",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
     },
     {
       "source": "docs/studies/literature/evaporation-and-uptake/manchester-soa/index.md",
@@ -3098,7 +3194,7 @@
           }
         ]
       },
-      "tocFigure": "manchester-soa/network-growth-toc.png",
+      "tocFigure": "manchester-soa/network-growth-toc.svg",
       "tocSource": "studies/voliotis-2022/joint/milestone2/toc.py"
     },
     {
@@ -5409,7 +5505,7 @@
           }
         ]
       },
-      "tocFigure": "dust-tray-retention/analysis-toc.png",
+      "tocFigure": "dust-tray-retention/analysis-toc.svg",
       "tocSource": "studies/dust-tray-retention/analysis_toc.py"
     },
     {
@@ -5674,7 +5770,7 @@
           }
         ]
       },
-      "tocFigure": "straw-combustion/toc.png",
+      "tocFigure": "straw-combustion/toc.svg",
       "tocSource": "scripts/straw_combustion/toc.py"
     },
     {
@@ -5845,7 +5941,7 @@
           }
         ]
       },
-      "tocFigure": "antarctic-ccn/graphical-abstract.png",
+      "tocFigure": "antarctic-ccn/graphical-abstract.svg",
       "tocSource": "scripts/antarctic_ccn/toc.py"
     },
     {
@@ -5971,7 +6067,7 @@
           }
         ]
       },
-      "tocFigure": "pallas-cloud-probes/study-toc.png",
+      "tocFigure": "pallas-cloud-probes/study-toc.svg",
       "tocSource": "studies/pallas-cloud-probes/figures/make_toc.py"
     },
     {
@@ -6157,7 +6253,7 @@
           }
         ]
       },
-      "tocFigure": "pallas-activation/salt-toc.png",
+      "tocFigure": "pallas-activation/salt-toc.svg",
       "tocSource": "studies/pallas-activation/figures/toc.py"
     },
     {
@@ -6210,8 +6306,8 @@
           }
         ]
       },
-      "tocFigure": "lund-freezing/cloud-toc.png",
-      "tocSource": "studies/lund-freezing/cloud-sources/plots.py"
+      "tocFigure": "lund-freezing/cloud-toc.svg",
+      "tocSource": "studies/lund-freezing/cloud-sources/cloud_toc.py"
     },
     {
       "source": "docs/studies/literature/lund-freezing/assay-and-pulse.md",
@@ -6264,6 +6360,578 @@
       "also": [
         "condensation",
         "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/cloud-edge-surfactants/index.md",
+      "title": "Two surfactants lower surface tension yet scarcely change droplet counts at a simulated smoke-cloud edge",
+      "topic": "surface",
+      "also": [
+        "parcels",
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "cloud-edge-surfactants",
+        "runs": [],
+        "companions": [
+          "docs/studies/literature/cloud-edge-surfactants/molecule-budget.md",
+          "docs/studies/literature/cloud-edge-surfactants/backgrounds.md",
+          "docs/studies/literature/cloud-edge-surfactants/cloud-edge.md",
+          "docs/studies/literature/cloud-edge-surfactants/reproduction.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Follow water and particle inventories along a parcel trajectory"
+          }
+        ]
+      },
+      "tocFigure": "cloud-edge-surfactants/toc.svg",
+      "tocSource": "studies/cloud-edge-surfactants/figures/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/cloud-edge-surfactants/molecule-budget.md",
+      "title": "Can a small seed sustain the measured surface tension?",
+      "topic": "surface",
+      "also": [
+        "activity-kappa",
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/cloud-edge-surfactants/cloud-edge.md",
+      "title": "Which particles account for the 89 extra droplets at the smoke-cloud edge?",
+      "topic": "parcels",
+      "also": [
+        "surface",
+        "transport"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/cloud-edge-surfactants/reproduction.md",
+      "title": "Reproducing the surfactant and cloud-edge comparisons",
+      "topic": "surface",
+      "also": [
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/cloud-edge-surfactants/backgrounds.md",
+      "title": "How do competing particles and condensable organics change the droplet count?",
+      "topic": "condensation",
+      "also": [
+        "parcels",
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/index.md",
+      "title": "Sun-aged limonene aerosol yields fewer droplets and less reflected sunlight in modeled summer clouds",
+      "topic": "parcels",
+      "also": [
+        "optics",
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "bai-limonene",
+        "runs": [
+          "bai-limonene-energy"
+        ],
+        "companions": [
+          "docs/studies/literature/bai-limonene/film-and-airborne.md",
+          "docs/studies/literature/bai-limonene/seasonal-light.md",
+          "docs/studies/literature/bai-limonene/uncertainty.md",
+          "docs/studies/literature/bai-limonene/reproduction.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Follow competing droplets through a rising parcel"
+          }
+        ]
+      },
+      "tocFigure": "bai-limonene/seasonal-toc.svg",
+      "tocSource": "studies/bai-limonene/plots/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/film-and-airborne.md",
+      "title": "Which particles retain the light-sensitive material?",
+      "topic": "activity-kappa",
+      "also": [
+        "condensation",
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/seasonal-light.md",
+      "title": "How aerosol exposure and reflected sunlight change through the day",
+      "topic": "optics",
+      "also": [
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/uncertainty.md",
+      "title": "Which uncertainties could change the cloud result?",
+      "topic": "parcels",
+      "also": [
+        "optics",
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/reproduction.md",
+      "title": "Reproduce the limonene aerosol and cloud study",
+      "topic": "parcels",
+      "also": [
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/bai-limonene/reflected_energy.py",
+      "title": "How much less energy does the modeled summer cloud reflect in a day?",
+      "topic": "optics",
+      "also": [
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/index.md",
+      "title": "Reconstructing particle growth in the Jeju Island cloud chamber",
+      "topic": "chambers",
+      "also": [
+        "size",
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "jeju-chamber",
+        "runs": [],
+        "companions": [
+          "docs/studies/literature/jeju-chamber/methods.md",
+          "docs/studies/literature/jeju-chamber/fitting.md",
+          "docs/studies/literature/jeju-chamber/spectra.md",
+          "docs/studies/literature/jeju-chamber/processes.md",
+          "docs/studies/literature/jeju-chamber/dust.md",
+          "docs/studies/literature/jeju-chamber/clouds.md",
+          "docs/studies/literature/jeju-chamber/sources.md",
+          "docs/studies/literature/jeju-chamber/replay.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/prescribed-transport.md",
+            "label": "Transport between chamber cells"
+          }
+        ]
+      },
+      "tocFigure": "jeju-chamber/toc.svg",
+      "tocSource": "docs/studies/literature/jeju-chamber/toc.svg.in"
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/methods.md",
+      "title": "How the Jeju chamber and its instruments constrain the simulation",
+      "topic": "chambers",
+      "also": [
+        "transport"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/fitting.md",
+      "title": "What fitting each chamber run separately improves",
+      "topic": "chambers",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/spectra.md",
+      "title": "The droplet peak and the missing 5–10 µm particles",
+      "topic": "size",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/processes.md",
+      "title": "Why temperature differences broaden the chamber spectrum",
+      "topic": "chambers",
+      "also": [
+        "condensation",
+        "collisions"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/dust.md",
+      "title": "Why the A2 dust correction leaves a deficit in run 5",
+      "topic": "chambers",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/clouds.md",
+      "title": "From Jeju chamber ice to marine clouds",
+      "topic": "parcels",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/redraw-qualification.md",
+      "title": "How much aerosol state survives a random redraw?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/black-carbon-restarts.md",
+      "title": "Which black-carbon particles explain the six absorption misses?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/stage-two.md",
+      "title": "Which water and new-particle measurements improve a parcel restart?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/boreal-challenge.md",
+      "title": "Do 16 representatives and six χ knots survive a boreal cloud cycle?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/six-hour-aging.md",
+      "title": "How many particles preserve activation and absorption after six hours of aging?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/population-metrics.md",
+      "title": "Which population metrics tell us where aerosol species reside?",
+      "topic": "size",
+      "also": [
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/exchange.md",
+      "title": "Which particles carry the salt when two aerosols have the same χ?",
+      "topic": "activity-kappa",
+      "also": ["size"],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/parcel-composition/index.md",
+      "title": "Regenerating a particle-resolved aerosol from a compact checkpoint",
+      "tocFigure": "parcel-checkpoint-toc.svg",
+      "tocSource": "studies/parcel-composition/overview_figures.py",
+      "topic": "activity-kappa",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "parcel-composition-exchange",
+        "companions": [
+          "docs/studies/explorations/parcel-composition/exchange.md",
+          "docs/studies/explorations/parcel-composition/population-metrics.md",
+          "docs/studies/explorations/parcel-composition/six-hour-aging.md",
+          "docs/studies/explorations/parcel-composition/boreal-challenge.md",
+          "docs/studies/explorations/parcel-composition/stage-two.md",
+          "docs/studies/explorations/parcel-composition/black-carbon-restarts.md",
+          "docs/studies/explorations/parcel-composition/redraw-qualification.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/studies/literature/pallas-activation/index.md",
+            "label": "Compare the Pallas activation fits"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/index.md",
+      "title": "A hybrid neural forecast for one million aerosol particles",
+      "topic": "representations",
+      "also": [
+        "gpu",
+        "condensation-adaptive",
+        "brownian-resolved"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "weighted-particle-embedding",
+        "runs": [],
+        "companions": [
+          "docs/studies/explorations/weighted-particle-embedding/coagulation.md",
+          "docs/studies/explorations/weighted-particle-embedding/process-comparisons.md",
+          "docs/studies/explorations/weighted-particle-embedding/representation.md",
+          "docs/studies/explorations/weighted-particle-embedding/process-clocks.md",
+          "docs/studies/explorations/weighted-particle-embedding/condensation-options.md",
+          "docs/studies/explorations/weighted-particle-embedding/scaling.md",
+          "docs/studies/explorations/weighted-particle-embedding/formation.md"
+        ],
+        "relations": []
+      },
+      "tocFigure": "studies/weighted-particle-embedding/forecast-toc.svg",
+      "tocSource": "studies/weighted-particle-embedding/forecast_toc.py"
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/coagulation.md",
+      "title": "Which coagulation kernels benefit from sampling particle pairs?",
+      "topic": "brownian-resolved",
+      "also": [
+        "gpu"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/process-comparisons.md",
+      "title": "Process timings and errors in coupled forecasts",
+      "topic": "gpu",
+      "also": [
+        "representations"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/representation.md",
+      "title": "What particle information survives compression?",
+      "topic": "representations",
+      "also": [
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/process-clocks.md",
+      "title": "When can aerosol processes use different time steps?",
+      "topic": "condensation-adaptive",
+      "also": [
+        "charged"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/condensation-options.md",
+      "title": "Which part of condensation is worth approximating?",
+      "topic": "condensation-adaptive",
+      "also": [
+        "gpu"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/scaling.md",
+      "title": "How many particles and vapors fit in a forecast?",
+      "topic": "gpu",
+      "also": [
+        "representations"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/explorations/weighted-particle-embedding/formation.md",
+      "title": "From vapor to particles at 5 and 10 nm",
+      "topic": "nucleation",
+      "also": [
+        "charged"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/particle-water-uptake/xiong-sea-spray/index.md",
+      "title": "Two reaction pathways fit water uptake in SO₂-aged sea salt",
+      "topic": "activity-nonideal",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "xiong-sea-spray",
+        "runs": [
+          "xiong-sea-spray-growth"
+        ],
+        "companions": [
+          "docs/studies/literature/particle-water-uptake/xiong-sea-spray/pathway-checks.md",
+          "docs/studies/literature/particle-water-uptake/xiong-sea-spray/sulfate-by-size.md",
+          "docs/studies/literature/particle-water-uptake/xiong-sea-spray/organic-coatings.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/activity.md",
+            "label": "Non-ideal solution activities"
+          },
+          {
+            "target": "docs/guide/processes/resolved-chemistry.md",
+            "label": "Particle reaction channels"
+          }
+        ]
+      },
+      "tocFigure": "xiong-sea-spray/toc.svg",
+      "tocSource": "studies/xiong-sea-spray/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/particle-water-uptake/xiong-sea-spray/compare_growth.py",
+      "title": "Compare measured water uptake and ion peaks with the two fitted pathways",
+      "topic": "activity-nonideal",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/particle-water-uptake/xiong-sea-spray/pathway-checks.md",
+      "title": "What the optical and ion measurements constrain about sulfur chemistry",
+      "topic": "activity-nonideal",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/particle-water-uptake/xiong-sea-spray/sulfate-by-size.md",
+      "title": "A chamber sea-spray spectrum puts more sulfate at 300 nm than at 200 nm",
+      "topic": "activity-nonideal",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/particle-water-uptake/xiong-sea-spray/organic-coatings.md",
+      "title": "An organic-rich particle reacts more slowly. Does it have a continuous coating?",
+      "topic": "activity-nonideal",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/sabre-small-mode/index.md",
+      "title": "SABRE’s inferred N₂O₅ uptake probabilities vary more than small-mode surface fractions can explain",
+      "topic": "atmosphere",
+      "also": [
+        "activity-nonideal",
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "sabre-small-mode",
+        "runs": [],
+        "companions": [
+          "docs/studies/literature/sabre-small-mode/optics.md",
+          "docs/studies/literature/sabre-small-mode/chemistry.md",
+          "docs/studies/literature/sabre-small-mode/reproduction.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/resolved-chemistry.md",
+            "label": "Model gas uptake and particle reaction channels"
+          },
+          {
+            "target": "docs/guide/processes/activity.md",
+            "label": "Calculate activity in a mixed particle"
+          }
+        ]
+      },
+      "tocFigure": "sabre-small-mode/toc.svg",
+      "tocSource": "studies/sabre-small-mode/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/sabre-small-mode/optics.md",
+      "title": "Which part of the small mode can extinction detect?",
+      "topic": "optics",
+      "also": [
+        "size",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/sabre-small-mode/chemistry.md",
+      "title": "What controls modeled N₂O₅ uptake on Arctic particles?",
+      "topic": "activity-nonideal",
+      "also": [
+        "composition",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/sabre-small-mode/reproduction.md",
+      "title": "Reproducing the SABRE surface-area and N₂O₅ uptake comparison",
+      "topic": "atmosphere",
+      "also": [
+        "verification-scientific"
       ],
       "role": "Studies",
       "start_here": false
@@ -6541,10 +7209,26 @@
     {
       "source": "docs/studies/validation/prescribed-flow/index.md",
       "reason": "Browsing directory for prescribed-flow validation."
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/sources.md",
+      "reason": "Download provenance and the extracted observations for the Jeju chamber study."
+    },
+    {
+      "source": "docs/studies/literature/jeju-chamber/replay.md",
+      "reason": "Run the Jeju chamber model and reconstruct its six-run spectral comparisons."
+    },
+    {
+      "source": "docs/studies/explorations/index.md",
+      "reason": "Browsing directory for exploratory aerosol modeling studies."
     }
   ],
   "study_group_exceptions": {
+    "docs/studies/literature": "The seven literature themes separate field constraints on stratospheric chemistry from chamber evaporation, aerosol growth, water uptake, cloud activation, precipitation and transport comparisons.",
     "docs/studies/validation/condensation": "The sparse-activity benchmark compares chemistry construction, lookup and fallback costs across both parcel and box workflows. Its reference and timing matrix are shared across integrators.",
-    "docs/studies/validation": "The validation collections distinguish prescribed-flow replay against external CFD from local process tests, optics and release qualification."
+    "docs/studies/validation": "The validation collections distinguish prescribed-flow replay against external CFD from local process tests, optics and release qualification.",
+    "docs/studies/literature#organic-chemistry-and-evaporation": "The seven studies share a chamber or evaporation comparison. Keeping the three related Manchester reports together preserves navigation alongside the four independent experiments.",
+    "docs/studies/literature#cloud-droplets-and-precipitation": "Keep the seven cloud-droplet studies together so readers comparing measured spectra can move between the Jeju expansions, steady Π Chamber cases and field-probe comparisons.",
+    "docs/studies": "Six study categories and a cross-category index of runnable Python scripts."
   }
 }

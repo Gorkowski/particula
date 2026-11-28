@@ -5,10 +5,12 @@ The source remains downloadable and executable with Python.
 ## Register a study
 
 Choose one primary home below `docs/studies/`: `examples/`, `tutorials/`,
-`literature/`, `validation/`, or `benchmarks/`. The main resource in
+`literature/`, `explorations/`, `validation/`, or `benchmarks/`. The main resource in
 `website/topics.json` owns its stable study ID, topics, script keys and
-companion sources. A report can own several runs or have no code. Register
-each runnable Python source once in `website/examples.json`, preserving its
+companion sources. A report can own several runs or have no code. For an
+exploratory study, register its square graphical abstract with
+`tocFigure` and its generator with `tocSource` to include it in the collection
+carousel. Register each runnable Python source once in `website/examples.json`, preserving its
 execution key when moving or renaming a source. Use precise relationships
 for supporting guides, equations, API symbols and evidence. Verify the reverse
 link at the target. Theory pages retain derivations and link at the equation;
@@ -89,7 +91,9 @@ The current checkout supplies the renderer. The historical checkout supplies
 the scientific source and inputs for verification. The page identifies the
 historical simulation and links its executed source, arrays and original
 device. A full refresh with `--science-checkout` runs the current study script
-and its declared inputs against the pinned library. Subsequent replots check
+and its declared inputs against the pinned library. The four prepared GPU spectrum examples with historical pins
+load their current CPU reporting functions alongside that engine. A full replay records the spectrum module digest in
+`input_sha256` and the archived dynamics revision in `revision`. Replots check
 that study and the digest of its freshly recorded data. The registry's data
 digest identifies the original archive, whose timing fields may differ. To
 publish a result from the current model, run a full refresh without the flag.
@@ -132,7 +136,10 @@ results. After a plotting-only replot, validation reuses saved data and does
 not repeat the simulation. Declared CUDA or long-running examples report an
 explicit execution skip. Syntax, saved-file integrity, and freshness are checked
 for every example.
-Use `--base` with the pull request base revision in CI.
+For pull requests, `--base` identifies the revision used to compare each
+registry entry, its executable source and its declared inputs. Adding one entry
+selects that example. A manual documentation workflow or a change to the shared
+example runner pushed to `main` validates the full CPU collection.
 
 The example registry declares its source, execution policy, device, timeout,
 optional invocation, and input/helper files. Executable changes and declared
@@ -143,10 +150,16 @@ result refresh when appropriate. The recorded library revision remains visible.
 
 ## Build without running simulations
 
+From the repository root, follow the [local setup](https://github.com/uncscode/particula/blob/main/website/README.md#run-locally)
+to install the Python and Node dependencies, then build and serve the site.
+
 ```bash
 npm --prefix website run build
-npm --prefix website run preview
+npm --prefix website run preview -- --port 4321
 ```
+
+Open the printed address under `/particula/` and keep the terminal open
+during review. Press Ctrl+C to stop the preview.
 
 Pages are generated from current prose/code and saved result bundles. Code is
 expandable; figures remain visible. Older results are labeled and grouped
