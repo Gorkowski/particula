@@ -1,0 +1,54 @@
+"""Authenticated archive access independent of optional provider SDKs."""
+
+from typing import TYPE_CHECKING
+
+from particula.data.sources._http import DownloadError
+from particula.data.sources.auth import (
+    CredentialError,
+    credential_status,
+    login,
+    logout,
+)
+from particula.data.sources.earthdata import EarthdataFile, search_earthdata
+from particula.data.sources.provenance import verify_download
+from particula.data.sources.providers import (
+    download_arm,
+    download_copernicus,
+    download_earthdata,
+    list_arm_files,
+    submit_copernicus,
+)
+
+if TYPE_CHECKING:
+    from particula.instruments.arm_met import (
+        arm_environment_from_fields,
+        read_arm_environment,
+    )
+
+
+def __getattr__(name: str):
+    """Resolve the original archive imports only when requested."""
+    if name in ("read_arm_environment", "arm_environment_from_fields"):
+        from particula.instruments import arm_met
+
+        return getattr(arm_met, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = [
+    "EarthdataFile",
+    "arm_environment_from_fields",
+    "read_arm_environment",
+    "search_earthdata",
+    "verify_download",
+    "CredentialError",
+    "DownloadError",
+    "credential_status",
+    "download_arm",
+    "download_copernicus",
+    "download_earthdata",
+    "list_arm_files",
+    "login",
+    "logout",
+    "submit_copernicus",
+]

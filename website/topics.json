@@ -7096,6 +7096,38 @@
       }
     },
     {
+      "source": "docs/guide/data-model/arm-aerosol.md",
+      "title": "Process ARM aerosol instrument data",
+      "topic": "representations-measures",
+      "also": ["optics"],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-model/arm.md",
+      "title": "Download DOE ARM surface meteorology",
+      "topic": "representations-measures",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-model/earthdata.md",
+      "title": "NASA Earthdata aerosol products",
+      "topic": "representations-measures",
+      "also": ["optics", "size"],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-model/copernicus.md",
+      "title": "Download Copernicus atmospheric reanalysis",
+      "topic": "optics",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
       "source": "docs/guide/data-model/measurements.md",
       "title": "Read instrument measurements",
       "topic": "representations-measures",
@@ -7297,6 +7329,33 @@
           {
             "target": "docs/theory/optics/surface-and-sensor.md",
             "label": "Inspect the radiation equations and assumptions"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/examples/particle-processes/coagulation/diameter_crossings.py",
+      "title": "How did a particle reach 5 nm?",
+      "topic": "brownian-resolved",
+      "also": [
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "diameter-threshold-crossings",
+        "runs": [
+          "diameter-threshold-crossings"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/guide/gpu/prepared.md",
+            "label": "Prepare the crossing observer"
+          },
+          {
+            "target": "docs/studies/literature/cloud-1833/index.md",
+            "label": "CLOUD chamber comparison"
           }
         ]
       }
