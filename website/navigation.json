@@ -118,6 +118,24 @@
           {
             "label": "Native container access and ownership",
             "slug": "guide/data-model/ownership"
+          },
+          {
+            "label": "Instrument measurements",
+            "collapsed": true,
+            "items": [
+              {
+                "label": "Read instrument measurements",
+                "slug": "guide/data-model/measurements"
+              },
+              {
+                "label": "Compare instruments on a common time grid",
+                "slug": "guide/data-model/measurement-collections"
+              },
+              {
+                "label": "Calibrate instrument signals and prescribe a measurement product",
+                "slug": "guide/data-model/measurement-processing"
+              }
+            ]
           }
         ]
       },
@@ -266,6 +284,10 @@
         "collapsed": true,
         "items": [
           {
+            "label": "Particle populations in v0.4.0",
+            "slug": "guide/migration/v0.4.0"
+          },
+          {
             "label": "v0.3.0",
             "collapsed": true,
             "items": [
@@ -371,6 +393,20 @@
       {
         "label": "Ion–particle encounters",
         "slug": "theory/dynamics/ion-particle-encounters"
+      },
+      {
+        "label": "Optics",
+        "collapsed": true,
+        "items": [
+          {
+            "label": "Spectral transport in parcels and columns",
+            "slug": "theory/optics/spectral-transport"
+          },
+          {
+            "label": "Surface reflection and satellite observables",
+            "slug": "theory/optics/surface-and-sensor"
+          }
+        ]
       }
     ]
   },

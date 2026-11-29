@@ -31,7 +31,9 @@ That example keeps direct step imports explicit through `particula.gpu.kernels`
 while top-level `particula.gpu` stays focused on `WARP_AVAILABLE` and the
 `to_warp_*` / `from_warp_*` transfer helpers.
 
-For migration walkthroughs and before/after examples, see
+For particle counts, measured density and archived runs, see the
+[0.3.6 to 0.4.0 upgrade guide](../migration/v0.4.0/index.md).
+For the earlier move to native aerosol containers, see
 [Particle & Gas Data Migration](../migration/v0.3.0/index.md). For future work
 and planned expansions, see the
 [Pending initial-state optimization](../../contribute/roadmap.md).
@@ -41,6 +43,12 @@ Slot examples continue the container construction shown here; follow the
 [slot guide](../gpu/slots.md) after creating that state. Warp examples
 require Warp installed and select its CPU device explicitly; no CUDA evidence
 is implied. Native transfers and caller-owned scratch remain visible.
+
+Instrument exports have a separate profile-driven reader for time, units,
+coordinates and quality flags. [Read instrument measurements](measurements.md).
+For products from several deployments, [compare instruments on a common time
+grid](measurement-collections.md) or [apply a calibration and derive a
+measurement product](measurement-processing.md).
 
 ## Public imports
 
@@ -295,7 +303,7 @@ Per-box arrays always keep a leading `n_boxes` dimension, even when
 `n_boxes == 1`.
 
 - Single-box particle masses: `(1, n_particles, n_species)`
-- Single-box particle concentration: `(1, n_particles)`
+- Single-box particle population: `(1, n_particles)`
 - Single-box gas concentration: `(1, n_species)`
 - Single-box environment temperature: `(1,)`
 - Single-box environment saturation ratio: `(1, n_species)`

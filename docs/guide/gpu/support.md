@@ -28,10 +28,18 @@ hardware/runtime requirement; requesting CUDA never selects Warp CPU silently.
 | Sparse AIOMFAC neutral activities | Fixed-step box condensation, host or resident RK23 and ROS3 boxes, and resident RK23 and ROS3 multi-vapor parcels | Select `evaluation="hybrid"` and a matching `table`. Stage fluxes use guarded lookup. ROS3 evaluates the physical Jacobian with direct CUDA activities. [Measured accuracy, timings and activation](../../studies/validation/condensation/aiomfac-sparse/index.md) |
 | Multi-vapor rising parcel | Explicit wet classes, finite vapor mixing ratios and shared surface heat balance through `run_parcel` | Constant updraft, continuum transport, unit accommodation and resident RK23/ROS3. [Parcel example](../../studies/examples/thermodynamics/parcel-experiments/aiomfac_multivapor_parcel.py) |
 | Coupled adaptive simulation | `GPUCoupledSimulation(..., resident=True)` | Fixed event schedule and persistent RNG; device-only stage handoff, explicit observations and boundary restart. |
+| Shortwave radiative transfer | [Batched columns and live parcel diagnostics](../optics/index.md#compare-several-columns-on-a-warp-device) | Spectral flux, directional radiance and paired broadband changes. A prepared simulation can sample discrete or resolved particles between steps. |
 | Warp CPU | Separate regression target | CPU evidence is labeled separately from actual CUDA execution and performance. |
 
-Prepared coagulation are particle-resolved and require
-equal active counts. Prepared nucleation injects neutral unit-count events with integral
+Discrete and resolved Warp state holds raw `population` and per-box air
+`volume`. Physical number density for either is count divided by that volume.
+Native radius PDFs and the measured-density setter stay on the CPU.
+[Transfer fields and units](transfers.md#particle-transfer-boundary)
+
+Fractional weights are supported by dilution, particle mass transfer, and
+resolved wall loss. For resolved Brownian coagulation, equal positive active
+weights within each box may be fractional. A wall-loss event removes the
+whole weight of the selected representative. Prepared nucleation injects neutral unit-count events with integral
 demand and explicit capacity policies. Their evolving compatibility matters;
 see [failure boundaries](prepared.md#evolving-compatibility-and-failure).
 Prepared atmospheric coagulation additionally requires unit counts, reference
@@ -59,7 +67,7 @@ resources. Omitted optional sidecars may allocate call-local storage. Supplied
 RNG advances in place; `initialize_rng=True` explicitly resets it. These are
 execution resources, not new native container fields.
 
-`ParticleData.volume` owns per-box physical volume. `EnvironmentData` owns CPU
+`ParticleData.volume` owns each box's represented air volume. `EnvironmentData` owns CPU
 temperature, pressure and saturation. Device vapor pressure is derived helper
 state and has no native CPU `GasData` field. Direct restore therefore needs
 externally retained gas names and drops vapor pressure; prepared snapshots retain

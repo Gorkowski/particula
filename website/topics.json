@@ -3887,6 +3887,41 @@
       "tocSource": "docs/studies/literature/dry-psl-mobility/toc.svg.in"
     },
     {
+      "source": "docs/theory/thermodynamics/kappa-kohler-activation.md",
+      "title": "Which dry particles can activate at a given water supersaturation?",
+      "topic": "activity-kappa",
+      "also": [],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/activity/equilibrium_ccn_spectrum.py",
+      "title": "How many particles remain eligible to activate as a chamber is diluted?",
+      "topic": "activity-kappa",
+      "also": [
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "equilibrium-ccn-spectrum",
+        "runs": [
+          "equilibrium-ccn-spectrum"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/thermodynamics/kappa-kohler-activation.md",
+            "label": "Equilibrium activation theory"
+          },
+          {
+            "target": "docs/guide/processes/ccn-retrieval.md",
+            "label": "CCN counter interpretation"
+          }
+        ]
+      }
+    },
+    {
       "source": "docs/guide/processes/ccn-retrieval.md",
       "title": "Design a size-resolved CCN experiment",
       "topic": "activity-kappa",
@@ -7011,6 +7046,260 @@
       ],
       "role": "Studies",
       "start_here": false
+    },
+    {
+      "source": "docs/guide/migration/v0.4.0/index.md",
+      "title": "Migrate particle populations to 0.4.0",
+      "topic": "representations-ownership",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/tutorials/building-an-aerosol/particles/represented_population.py",
+      "title": "Count particles in a represented air volume",
+      "topic": "representations-construction",
+      "also": [],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "represented-population",
+        "runs": [
+          "represented-population"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/guide/migration/v0.4.0/index.md",
+            "label": "Migration guide"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/validation/workflows-and-releases/population-v0.4.0.md",
+      "title": "Particle population migration checks for 0.4.0",
+      "topic": "verification-qualification",
+      "also": [],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "population-v040-qualification",
+        "runs": [],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/guide/migration/v0.4.0/index.md",
+            "label": "Migration guide"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/guide/data-model/measurements.md",
+      "title": "Read instrument measurements",
+      "topic": "representations-measures",
+      "also": ["size"],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-model/measurement-collections.md",
+      "title": "Compare instruments on a common time grid",
+      "topic": "representations-measures",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-model/measurement-processing.md",
+      "title": "Calibrate instrument signals and prescribe a measurement product",
+      "topic": "representations-measures",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/validation/workflows-and-releases/measurement-import.md",
+      "title": "Importing 108 million counter readings under a 1 GiB limit",
+      "topic": "verification-qualification",
+      "also": [],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/measurement_import.py",
+      "title": "Read a particle counter log and a mobility size spectrum",
+      "topic": "size",
+      "also": [
+        "representations-measures"
+      ],
+      "role": "Studies",
+      "study": {
+        "id": "measurement-import",
+        "runs": [
+          "measurement-import"
+        ],
+        "companions": [
+          "docs/studies/validation/workflows-and-releases/measurement-import.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/data-model/measurements.md",
+            "label": "Usage guide"
+          },
+          {
+            "target": "docs/studies/tutorials/building-an-aerosol/particles/distribution_tutorial.py",
+            "label": "Compare with"
+          }
+        ],
+        "order": 2
+      }
+    },
+    {
+      "source": "docs/studies/examples/calibrated_particle_count.py",
+      "title": "When 100 counts per second means 10 or 5 particles per cubic centimetre",
+      "topic": "representations-measures",
+      "also": [
+        "custom"
+      ],
+      "role": "Studies",
+      "study": {
+        "id": "calibrated-particle-count",
+        "runs": [
+          "calibrated-particle-count"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/studies/examples/measurement_import.py",
+            "label": "Source readings"
+          },
+          {
+            "target": "docs/guide/data-model/measurement-processing.md",
+            "label": "Usage guide"
+          }
+        ],
+        "order": 3
+      }
+    },
+    {
+      "source": "docs/theory/optics/spectral-transport.md",
+      "title": "Spectral transport in parcels and columns",
+      "topic": "optics",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/theory/optics/surface-and-sensor.md",
+      "title": "Surface reflection and satellite observables",
+      "topic": "optics",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/coupled-populations/radiation/parcel_surfaces.py",
+      "title": "How does the ground change the sunlight reflected by an aerosol layer?",
+      "topic": "optics",
+      "also": [
+        "parcels",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "shortwave-parcel-surfaces",
+        "runs": [
+          "shortwave-parcel-surfaces"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/optics/surface-and-sensor.md",
+            "label": "Surface reflection and satellite observables"
+          },
+          {
+            "target": "docs/guide/optics/index.md",
+            "label": "Set up a spectral column calculation"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/examples/coupled-populations/radiation/layer_altitude.py",
+      "title": "Does moving an absorbing layer change where sunlight is lost?",
+      "topic": "optics",
+      "also": [
+        "parcels",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "shortwave-layer-altitude",
+        "runs": [
+          "shortwave-layer-altitude"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/optics/spectral-transport.md",
+            "label": "Spectral transport in parcels and columns"
+          },
+          {
+            "target": "docs/guide/optics/index.md",
+            "label": "Set up a spectral column calculation"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/validation/spectral-radiation/benchmark.md",
+      "title": "Shortwave transfer solver benchmarks",
+      "topic": "optics",
+      "also": [
+        "verification-scientific"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "spectral-radiation-benchmark",
+        "runs": [],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/optics/spectral-transport.md",
+            "label": "Inspect the radiation equations and assumptions"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/validation/spectral-radiation/observations.md",
+      "title": "Shortwave satellite observations over ocean and dry land",
+      "topic": "optics",
+      "also": [
+        "verification-scientific"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "spectral-radiation-observations",
+        "runs": [],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/optics/surface-and-sensor.md",
+            "label": "Inspect the radiation equations and assumptions"
+          }
+        ]
+      }
     }
   ],
   "supporting": [
@@ -7297,9 +7586,18 @@
     {
       "source": "docs/studies/explorations/index.md",
       "reason": "Browsing directory for exploratory aerosol modeling studies."
+    },
+    {
+      "source": "docs/studies/examples/coupled-populations/radiation/index.md",
+      "reason": "Browsing directory for the published shortwave radiation studies."
+    },
+    {
+      "source": "docs/studies/validation/spectral-radiation/index.md",
+      "reason": "Browsing directory for the published shortwave radiation studies."
     }
   ],
   "study_group_exceptions": {
+    "docs/studies/examples": "Keep the two instrument examples adjacent so a reader can proceed from raw counter records to calibrated concentrations. The five remaining choices are subject collections.",
     "docs/studies/literature": "The seven literature themes separate field constraints on stratospheric chemistry from chamber evaporation, aerosol growth, water uptake, cloud activation, precipitation and transport comparisons.",
     "docs/studies/validation/condensation": "The sparse-activity benchmark compares chemistry construction, lookup and fallback costs across both parcel and box workflows. Its reference and timing matrix are shared across integrators.",
     "docs/studies/validation": "The validation collections distinguish prescribed-flow replay against external CFD from local process tests, optics and release qualification.",

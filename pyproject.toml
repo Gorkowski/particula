@@ -34,9 +34,14 @@ homepage = "https://github.com/uncscode/particula"
 repository = "https://github.com/uncscode/particula"
 
 [project.scripts]
+particula = "particula.dynamics.chemistry.catalog.cli:main"
 particula-docs = "particula_docs:main"
 
 [project.optional-dependencies]
+data = [
+    "polars[cloudpickle]>=1.32,<3", "jsonschema>=4.18", "pint>=0.24", "matplotlib>=3.8",
+    "tzdata",
+]
 aiomfac = ["particula-aiomfac>=0.1.4,<0.2"]
 plot = ["matplotlib>=3.8"]
 dev = [
@@ -49,6 +54,7 @@ extra = [
     "matplotlib>=3.8", "pandas", "pint", "thermo", "tqdm",
 ]
 all = [
+    "particula[data]",
     "particula[dev]",
     "particula[extra]",
 ]

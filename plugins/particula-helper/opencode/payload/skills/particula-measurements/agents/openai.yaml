@@ -1,0 +1,3 @@
+interface:
+  display_name: "Particula Instrument measurements"
+  short_description: "Align, calibrate and replay instrument measurements"
