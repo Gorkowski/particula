@@ -107,6 +107,9 @@ A cloud activation fit predicts 49% more water than BAT at 95% humidity for one 
 
 <div class="study-figures">
 
+[![Modeled peak ice crystals cross 409 m about 10–13 km upwind and pellet halves about 3 km upwind. The constant-yield fit misses the quiet camera record.](../../images/hyytiala-ice-burst/toc.svg)\
+Why Hyytiälä’s ice-crystal burst leaves the yield per breakup uncertain](hyytiala-ice-burst/index.md)
+
 [![The measured concentration of 50–65 µm droplets rises above two calculations during the fan-off burst. A dashed beam marks a proposed second view above the camera.](../../images/reach-droplets/toc.svg)\
 Where did the large droplets in the REACh cloud chamber come from?](reach-droplets/index.md)
 
@@ -125,8 +128,8 @@ One droplet, two reported sizes: Simulating the Pallas cloud probes](pallas-clou
 [![Equal 130 nm dry seeds grow to different modeled wet diameters at 99.55% relative humidity. The ammonium sulfate droplet (544 nm) falls below the dashed 600 nm detection limit. The NaCl droplet (723 nm) extends above it.](../../images/pi-chamber/seed-optical-cutoff.svg)\
 At the inferred Π Chamber humidity, modeled sulfate haze falls below the optical detection limit](pi-chamber/seed-chemistry.md)
 
-[![In polluted air the observed and simulated cloud counts rise by 72 and 73 per cm³ from backgrounds of 1,562 and 456.](../../images/pi-chamber-lidar/graphical-abstract.svg)\
-Particula reproduces the polluted Π Chamber’s droplet gain but underestimates the background count](pi-chamber-lidar/index.md)
+[![Polluted cloud droplets in the 2–8 µm range increased after dry-air injection, while larger droplets declined. The prescribed-flow model reproduces the direction of both measured changes.](../../images/pi-chamber-lidar/graphical-abstract.svg)\
+Smaller droplets reconcile rising counts with a weaker lidar return in the polluted Π Chamber](pi-chamber-lidar/index.md)
 
 [![A water drop falls through still air. At 0.20 mm diameter the measured speed is 0.72 m/s, Particula sphere drag gives 0.706 m/s, and Stokes’ law gives 1.20 m/s.](../../images/drizzle-settling.svg)\
 Particula predicts water-drop fall speeds within 4.2% at nine diameters from 0.20 to 1.00 mm](drizzle-settling/index.md)
@@ -198,13 +201,14 @@ Adding settling and diffusion lowers predicted one-hour survival of 1 µm partic
 
 **Cloud droplets and precipitation**
 
+- [Why Hyytiälä’s ice-crystal burst leaves the yield per breakup uncertain](hyytiala-ice-burst/index.md)
 - [Where did the large droplets in the REACh cloud chamber come from?](reach-droplets/index.md)
 - [Reconstructing particle growth in the Jeju Island cloud chamber](jeju-chamber/index.md)
 - [Fresh aerosol can form ice while entrainment reduces freezing across the cloud](lund-freezing/index.md)
 - [One droplet, two reported sizes: Simulating the Pallas cloud probes](pallas-cloud-probes/index.md)
 - [Π Chamber cloud counts rose over salt water, but separate haze fits predicted a decline](pi-chamber/haze-and-cloud/index.md)
 - [At the inferred Π Chamber humidity, modeled sulfate haze falls below the optical detection limit](pi-chamber/seed-chemistry.md)
-- [Particula reproduces the polluted Π Chamber’s droplet gain but underestimates the background count](pi-chamber-lidar/index.md)
+- [Smaller droplets reconcile rising counts with a weaker lidar return in the polluted Π Chamber](pi-chamber-lidar/index.md)
 - [Particula predicts water-drop fall speeds within 4.2% at nine diameters from 0.20 to 1.00 mm](drizzle-settling/index.md)
 
 **Particle collisions, transport, and loss**

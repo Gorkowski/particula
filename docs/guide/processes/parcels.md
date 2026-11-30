@@ -64,6 +64,29 @@ for i in (0, -1):
                                direct.vapor[i] * initial.dry_air_mass)
 ```
 
+### Prescribe a changing updraft
+
+Pass `TabulatedUpdraft` as the `updraft` argument to a forward single-water
+parcel. Times start at zero, cover the final output, and use seconds. Speeds
+are signed m/s, positive upward. Height and pressure work both use this wind.
+This example rises 30 m before returning to its initial height.
+
+```python
+from particula.flow.kinematic.parcel_wind import TabulatedUpdraft
+
+wind = TabulatedUpdraft(
+    times=np.array([0, 30, 60, 90, 120]),
+    speeds=np.array([0, 1, 0, -1, 0]),
+)
+cycling = run_parcel(initial, updraft=wind, steps=120, timestep=1)
+```
+
+Use CPU Radau or forward fixed-step Warp for wind histories. Choose an
+output timestep that resolves changes in droplet activation. For an exact
+periodic speed, `CirrusWave(amplitude=0.3, period=600)` starts at peak ascent.
+The scalar updraft remains available for adaptive Warp and gradients.
+[Activation and dry cirrus controls](../../studies/examples/thermodynamics/parcel-experiments/transient_parcel.py)
+
 ### Read or supply a trace
 
 Each CSV contains one parcel ID and strictly increasing times. Its header is
@@ -258,3 +281,39 @@ totals to check what each gust removed. [Two gusts over a dune](../../studies/ex
 For an independent CFD comparison, import the pressure-corrected face fluxes
 and compare the replay with the scalar transported by the host at the same
 time. The example download supplies the frozen cavity data. [OpenFOAM cavity replay](../../studies/validation/prescribed-flow/cavity_replay.py)
+
+### Stratocumulus marker and dry-mass transport
+
+Construct the paper-era field with
+`flow = FlowFactory().get_strategy("stratocumulus_eddy")`.
+Sample air velocity in m/s at world positions with
+`flow.eddy.velocity([[250, 0.5, 500]], 0)`, or use `flow.sample` for
+velocity, temperature, pressure and dry-air vapor mixing ratio together.
+Use `flow.parcel_trace` to follow a marker with the existing parcel trace
+interface. Time is in seconds and the vertical coordinate is height in
+metres above the floor.
+
+For a fixed grid, use a periodic east–west domain spanning 0–1500 m,
+closed floor and lid at 0 and 1500 m, and a north–south slice of positive
+physical thickness. Record the provider with `GridReplay.record` and pass
+the result to `GridRun`. For initial tracer mixing ratio $q_i$ in kg/kg
+dry air, initialize each cell with $q_i M_{d,i}$ kg using
+`forcing.frames[0].dry_air_mass`. This mode uses dry-air kg as the carrier
+measure for advection. Retain physical volume when converting native aerosol
+concentrations to extensive cell inventories. The example uses zero
+unresolved mixing. [Stratocumulus transport example](../../studies/examples/gas-transport/stratocumulus_eddy.py)
+
+## Replay a frontal ascent from the KIT archive
+
+The warm-conveyor-belt example uses trajectory 1 of ensemble member ID000.
+Its 69 hourly records include 10 hours of inflow before ascent onset. Load
+the compact CSV, convert hPa to Pa and compute dry-basis vapor from the
+six archived ICON water mass fractions. Hail is prognostic in the original
+model and absent from the trajectory columns. The replay sets hail to zero,
+which gives a lower bound on vapor per kilogram of dry air if hail is present.
+Record the forcing as a `ParcelTrace`
+with 1 kg dry air and zero aerosol number. Pass the trace to `replay` for
+its recorded volume and expansion history. The example verifies the
+original pressure, altitude, temperature and humidity at every timestamp.
+[Run the warm conveyor belt example](../../studies/examples/thermodynamics/prescribed-clouds/frontal_trajectory.py)
+· [KIT archive](https://doi.org/10.35097/ecgs4f56mp3ymjmt)

@@ -7,6 +7,7 @@ on:
       - particula/__init__.py
       - particula/conftest.py
       - particula/data/profiles/profile.schema.json
+      - particula/flow/kinematic/data/*_profile.csv
       - conftest.py
       - pyproject.toml
       - _particula_build.py
@@ -16,8 +17,11 @@ on:
       - license
       - website/examples.json
       - website/public/study-data/bai-limonene/monthly.csv
+      - website/public/study-data/hyytiala-ice-burst/*.zip
       - website/public/study-data/reach-droplets/figure-data.zip
+      - website/public/study-data/pi-chamber-lidar/source-data.zip
       - studies/aiomfac-mixing-state/*.py
+      - studies/hyytiala-ice-burst/**
       - studies/liu-terpene/uncertainty/estimate.py
       - studies/cloud-1833/full-transfer/stage-scores.csv
       - studies/mt-soledad/figures/optical-spectrum.csv

@@ -5631,7 +5631,7 @@
     },
     {
       "source": "docs/studies/literature/pi-chamber-lidar/closure.py",
-      "title": "Replay the Π Chamber droplet gain and background count",
+      "title": "Π Chamber droplet gain and background count in a two-layer seed-growth model",
       "topic": "chambers",
       "also": [
         "condensation",
@@ -5642,7 +5642,7 @@
     },
     {
       "source": "docs/studies/literature/pi-chamber-lidar/index.md",
-      "title": "Particula reproduces the polluted Π Chamber’s droplet gain but underestimates the background count",
+      "title": "Smaller droplets reconcile rising counts with a weaker lidar return in the polluted Π Chamber",
       "topic": "chambers",
       "also": [
         "optics",
@@ -5656,7 +5656,11 @@
         "runs": [
           "pi-chamber-lidar"
         ],
-        "companions": [],
+        "companions": [
+          "docs/studies/literature/pi-chamber-lidar/instrument-constraints.md",
+          "docs/studies/literature/pi-chamber-lidar/extinction.md",
+          "docs/studies/literature/pi-chamber-lidar/seed-growth.md"
+        ],
         "relations": [
           {
             "target": "docs/studies/literature/pi-chamber/haze-and-cloud/index.md",
@@ -5669,7 +5673,39 @@
         ]
       },
       "tocFigure": "pi-chamber-lidar/graphical-abstract.svg",
-      "tocSource": "docs/studies/literature/pi-chamber-lidar/toc.svg.in"
+      "tocSource": "studies/pi-chamber-flow/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/pi-chamber-lidar/instrument-constraints.md",
+      "title": "What liquid water and lidar each constrain in the Π Chamber",
+      "topic": "chambers",
+      "also": [
+        "optics",
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/pi-chamber-lidar/extinction.md",
+      "title": "How droplet area sets the Π Chamber extinction reference",
+      "topic": "optics",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/pi-chamber-lidar/seed-growth.md",
+      "title": "Can continuous seeding sustain the polluted Π Chamber cloud?",
+      "topic": "chambers",
+      "also": [
+        "condensation",
+        "losses-deposition"
+      ],
+      "role": "Studies",
+      "start_here": false
     },
     {
       "source": "docs/studies/examples/thermodynamics/parcel-experiments/parcel_replay.py",
@@ -7160,6 +7196,28 @@
       "start_here": false
     },
     {
+      "source": "docs/studies/examples/copernicus_aerosol_optical_depth.py",
+      "title": "Map aerosol optical depth over New Mexico",
+      "topic": "optics",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "study": {
+        "id": "copernicus-aerosol-optical-depth",
+        "runs": [
+          "copernicus-aerosol-optical-depth"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/guide/data-model/copernicus.md",
+            "label": "Download the EAC4 field"
+          }
+        ]
+      }
+    },
+    {
       "source": "docs/studies/examples/measurement_import.py",
       "title": "Read a particle counter log and a mobility size spectrum",
       "topic": "size",
@@ -7359,6 +7417,305 @@
           }
         ]
       }
+    },
+    {
+      "source": "docs/studies/examples/gas-transport/stratocumulus_eddy.py",
+      "title": "How does a tracer patch follow a stratocumulus eddy?",
+      "topic": "transport",
+      "also": [
+        "parcels",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "stratocumulus-eddy",
+        "runs": [
+          "stratocumulus-eddy"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/stratocumulus-eddy.md",
+            "label": "Derive the crossing time and dry-air face transfer"
+          },
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Configure the eddy",
+            "fragment": "stratocumulus-marker-and-dry-mass-transport"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/theory/dynamics/stratocumulus-eddy.md",
+      "title": "Air motion and tracer transport in a stratocumulus eddy",
+      "topic": "transport",
+      "also": [
+        "parcels",
+        "atmosphere"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/parcel-experiments/transient_parcel.py",
+      "title": "Can the timing of ascent change cloud activation at the same final height?",
+      "topic": "parcels",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "transient-parcel",
+        "runs": [
+          "transient-parcel"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/parcel-wind-histories.md",
+            "label": "Parcel displacement, pressure work and transient activation"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/theory/dynamics/parcel-wind-histories.md",
+      "title": "Parcel displacement, pressure work and transient activation",
+      "topic": "parcels",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/parcel-experiments/mountain_wave.py",
+      "title": "How long can a ridge crossing lift a parcel above water saturation?",
+      "topic": "atmosphere",
+      "also": [
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "mountain-wave",
+        "runs": [
+          "mountain-wave"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/linear-mountain-waves.md",
+            "label": "Linear mountain waves over a sinusoidal ridge"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/theory/dynamics/linear-mountain-waves.md",
+      "title": "Linear mountain waves over a sinusoidal ridge",
+      "topic": "atmosphere",
+      "also": [
+        "parcels"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/gas-transport/cloud_particle_settling.py",
+      "title": "Which particles reach the surface beneath a cloud eddy?",
+      "topic": "transport",
+      "also": [
+        "parcels",
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "cloud-particle-settling",
+        "runs": [
+          "cloud-particle-settling"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/stratocumulus-eddy.md",
+            "label": "Connect settling to the resolved wind"
+          },
+          {
+            "target": "docs/studies/examples/gas-transport/turbulent_puff.py",
+            "label": "Check the random walk against uniform wind"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/prescribed-clouds/kid_cloud_sections.py",
+      "title": "Where does the Hawaiian shower lift air as it intensifies?",
+      "topic": "atmosphere",
+      "also": [
+        "transport",
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "kid-cloud-sections",
+        "runs": [
+          "kid-cloud-sections"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/kid-cloud-forcing.md",
+            "label": "Prescribed wind in the KiD-A cloud cases"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/theory/dynamics/kid-cloud-forcing.md",
+      "title": "Prescribed wind in the KiD-A cloud cases",
+      "topic": "atmosphere",
+      "also": [
+        "transport"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/prescribed-clouds/kid_squall_line.py",
+      "title": "Where do particles go in a storm-relative squall line?",
+      "topic": "atmosphere",
+      "also": [
+        "transport",
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "kid-squall-line",
+        "runs": [
+          "kid-squall-line"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/kid-squall-line.md",
+            "label": "Storm-relative squall-line forcing"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/theory/dynamics/kid-squall-line.md",
+      "title": "Storm-relative squall-line forcing",
+      "topic": "atmosphere",
+      "also": [
+        "transport"
+      ],
+      "role": "Theory",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/prescribed-clouds/frontal_trajectory.py",
+      "title": "How does a parcel ascend through a warm conveyor belt?",
+      "topic": "parcels",
+      "also": [
+        "atmosphere",
+        "transport"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "frontal-trajectory",
+        "runs": [
+          "frontal-trajectory"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Configure a parcel forcing trace"
+          },
+          {
+            "target": "docs/studies/examples/thermodynamics/parcel-experiments/parcel_replay.py",
+            "label": "Replay aerosol growth in a warm parcel"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/literature/hyytiala-ice-burst/index.md",
+      "title": "Why Hyytiälä’s ice-crystal burst leaves the yield per breakup uncertain",
+      "topic": "transport",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "hyytiala-ice-burst",
+        "runs": [
+          "hyytiala-ice-burst"
+        ],
+        "companions": [
+          "docs/studies/literature/hyytiala-ice-burst/burst-fit.md",
+          "docs/studies/literature/hyytiala-ice-burst/radar-and-wind.md",
+          "docs/studies/literature/hyytiala-ice-burst/open-flow.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/studies/literature/drizzle-settling/index.md",
+            "label": "Compare measured and calculated droplet fall speeds"
+          }
+        ]
+      },
+      "tocFigure": "hyytiala-ice-burst/toc.svg",
+      "tocSource": "studies/hyytiala-ice-burst/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/hyytiala-ice-burst/burst-fit.md",
+      "title": "What the burst and the quiet period reveal about crystal supply",
+      "topic": "transport",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/hyytiala-ice-burst/radar-and-wind.md",
+      "title": "What the radar and wind can tell us about the source of the ice",
+      "topic": "atmosphere",
+      "also": [
+        "transport"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/hyytiala-ice-burst/open-flow.md",
+      "title": "Could an ice-rich patch pass the camera and leave it quiet?",
+      "topic": "atmosphere",
+      "also": [
+        "transport"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/hyytiala-ice-burst/check_burst.py",
+      "title": "Test the fitted burst against the quiet camera record",
+      "topic": "transport",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Studies",
+      "start_here": false
     }
   ],
   "supporting": [
@@ -7653,6 +8010,10 @@
     {
       "source": "docs/studies/validation/spectral-radiation/index.md",
       "reason": "Browsing directory for the published shortwave radiation studies."
+    },
+    {
+      "source": "docs/studies/examples/thermodynamics/prescribed-clouds/index.md",
+      "reason": "Browsing directory for the prescribed cloud circulations."
     }
   ],
   "study_group_exceptions": {
@@ -7661,7 +8022,8 @@
     "docs/studies/validation/condensation": "The sparse-activity benchmark compares chemistry construction, lookup and fallback costs across both parcel and box workflows. Its reference and timing matrix are shared across integrators.",
     "docs/studies/validation": "The validation collections distinguish prescribed-flow replay against external CFD from local process tests, optics and release qualification.",
     "docs/studies/literature#organic-chemistry-and-evaporation": "The seven studies share a chamber or evaporation comparison. Keeping the three related Manchester reports together preserves navigation alongside the four independent experiments.",
-    "docs/studies/literature#cloud-droplets-and-precipitation": "Keep the seven cloud-droplet studies together so readers comparing measured spectra can move between the Jeju expansions, steady Π Chamber cases and field-probe comparisons.",
-    "docs/studies": "Six study categories and a cross-category index of runnable Python scripts."
+    "docs/studies/literature#cloud-droplets-and-precipitation": "Keep the field and chamber precipitation studies together for comparisons of fall speed, breakup, and size-resolved sampling.",
+    "docs/studies": "Six study categories and a cross-category index of runnable Python scripts.",
+    "docs/studies/examples/thermodynamics": "The prescribed wind collection keeps workshop cloud circulations together alongside the existing parcel, equilibrium, and material-property examples."
   }
 }

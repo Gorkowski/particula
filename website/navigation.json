@@ -405,6 +405,26 @@
                 "slug": "theory/dynamics/cloud-droplet-coagulation/droplet-coagulation-kernel-ayala2008"
               }
             ]
+          },
+          {
+            "label": "Stratocumulus eddy",
+            "slug": "theory/dynamics/stratocumulus-eddy"
+          },
+          {
+            "label": "Parcel displacement, pressure work and transient activation",
+            "slug": "theory/dynamics/parcel-wind-histories"
+          },
+          {
+            "label": "Linear mountain waves over a sinusoidal ridge",
+            "slug": "theory/dynamics/linear-mountain-waves"
+          },
+          {
+            "label": "Prescribed wind in the KiD-A cloud cases",
+            "slug": "theory/dynamics/kid-cloud-forcing"
+          },
+          {
+            "label": "Storm-relative squall-line forcing",
+            "slug": "theory/dynamics/kid-squall-line"
           }
         ]
       },

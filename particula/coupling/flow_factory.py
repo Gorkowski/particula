@@ -4,6 +4,8 @@ from particula.abc_builder import BuilderABC
 from particula.abc_factory import StrategyFactoryABC
 from particula.coupling.flow_replay import GridReplay, TrajectoryReplay
 from particula.coupling.flows import DuneFlowStrategy, SoundingFlow, UniformFlow
+from particula.coupling.kid import KidBuilder
+from particula.coupling.kinematic import StratocumulusBuilder
 from particula.coupling.prescribed import DuneFlow, Sounding
 from particula.coupling.sounding_sequence import (
     ChangingSoundingFlow,
@@ -177,6 +179,10 @@ class FlowFactory(StrategyFactoryABC):
         """Map flow names to fresh builders."""
         return {
             "uniform": UniformFlowBuilder(),
+            "stratocumulus_eddy": StratocumulusBuilder(),
+            "hawaiian_cumulus": KidBuilder("cumulus"),
+            "kid_stratocumulus": KidBuilder("stratocumulus"),
+            "kid_squall_line": KidBuilder("squall"),
             "sounding": SoundingFlowBuilder(),
             "sounding_sequence": SoundingSequenceBuilder(),
             "dune": DuneFlowBuilder(),
