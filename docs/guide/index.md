@@ -1,3 +1,7 @@
+---
+description: Install Particula, run a first aerosol simulation in Python, and choose particle populations, physical processes, and CPU or GPU execution.
+---
+
 # Guide
 
 Start with a small CPU simulation, or [explore by scientific topic](topics/index.md)
@@ -17,8 +21,10 @@ to connect a research question with explanations, examples, and model choices.
 | Task | Read next |
 | --- | --- |
 | Find the science behind a research question | [Explore topics](topics/index.md) |
+| Compare processes under instrument uncertainty | [Experimental design](experimental-design.md) |
 | Make publication figures | [Figure styles and paper sizes](getting-started/figure-styles.md) |
 | Set up agent plugins | [Agent plugins](agent-plugins/index.md) |
+| Find observations, reanalysis or terrain and check access requirements | [Data sources](data-sources/index.md) |
 | Configure particle, gas, and environment state | [Data model](data-model/index.md) |
 | Record selected output and continue a saved run | [Recording and restart](getting-started/recording-restart.md) |
 | Simulate growth, collisions, sources, or losses | [Processes](processes/index.md) |

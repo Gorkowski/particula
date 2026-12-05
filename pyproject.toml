@@ -30,7 +30,9 @@ dependencies = [
 dynamic = ["version"]
 
 [project.urls]
-homepage = "https://github.com/uncscode/particula"
+homepage = "https://uncscode.github.io/particula/"
+documentation = "https://uncscode.github.io/particula/guide/"
+"Particula Helper" = "https://uncscode.github.io/particula/guide/agent-plugins/"
 repository = "https://github.com/uncscode/particula"
 
 [project.scripts]
@@ -40,6 +42,7 @@ particula-data = "particula.data.sources.__main__:main"
 
 [project.optional-dependencies]
 auth = ["keyring>=25,<26"]
+terrain = ["rasterio>=1.4,<2"]
 data = [
     "polars[cloudpickle]>=1.32,<3", "jsonschema>=4.18", "pint>=0.24", "matplotlib>=3.8",
     "tzdata",
@@ -56,6 +59,7 @@ extra = [
     "matplotlib>=3.8", "pandas", "pint", "thermo", "tqdm",
 ]
 all = [
+    "particula[terrain]",
     "particula[data]",
     "particula[dev]",
     "particula[extra]",
@@ -172,13 +176,21 @@ include = [
     "studies/aiomfac-mixing-state/",
     "studies/hyytiala-ice-burst/",
     "studies/liu-terpene/uncertainty/estimate.py",
+    "studies/liu-terpene/viscosity/radial/radial.py",
+    "studies/experimental_design/chemistry_response.py",
+    "studies/experimental_design/chemistry_scaling.py",
+    "studies/experimental_design/chemistry_scaling.json",
     "studies/cloud-1833/full-transfer/stage-scores.csv",
     "studies/mt-soledad/figures/optical-spectrum.csv",
     "studies/mt-soledad/figures/optical-summary.csv",
+    "website/public/study-data/angle-glycine/raman-signals.zip",
+    "website/public/study-data/arctic-soot-selection/study.zip",
     "website/public/study-data/bai-limonene/monthly.csv",
     "website/public/study-data/hyytiala-ice-burst/*.zip",
     "website/public/study-data/reach-droplets/figure-data.zip",
     "website/public/study-data/pi-chamber-lidar/source-data.zip",
+    "website/public/study-data/williams-flats-smoke/replay.zip",
+    "website/public/study-data/xiong-coated-salt/plot-data.zip",
     "website/examples.json", "scripts/", "examples_tests/", "conda/", "conftest.py",
 ]
 exclude = [

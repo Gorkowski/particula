@@ -152,6 +152,54 @@ class SpyWallLossStrategy(WallLossStrategy):
         return particle
 
 
+class PrescribedFrustumWallLossStrategy(WallLossStrategy):
+    """Use a prescribed first-order coefficient for a conical frustum."""
+
+    chamber_geometry = "conical_frustum"
+
+    def __init__(self):
+        super().__init__(
+            wall_eddy_diffusivity=1e-3, distribution_type="discrete"
+        )
+        self.wall_half_angle = np.pi / 6
+        self.prescribed_coefficient = 0.2
+
+    def _validate_configuration(self):
+        super()._validate_configuration()
+        if not 0 < self.wall_half_angle < np.pi / 2:
+            raise ValueError("wall_half_angle must be in (0, pi/2) radians")
+
+    def loss_coefficient(self, particle, temperature, pressure):
+        return np.full(particle.n_particles, self.prescribed_coefficient)
+
+    def loss_coefficient_for_particles(
+        self, particle_radius, particle_density, temperature, pressure
+    ):
+        return np.full_like(particle_radius, self.prescribed_coefficient)
+
+
+def test_custom_frustum_uses_native_rate_and_step(aerosol):
+    """Use a conical frustum strategy with the shared CPU state updates."""
+    strategy = PrescribedFrustumWallLossStrategy()
+    wall_loss = WallLoss(strategy)
+    population = aerosol.particles.population
+    initial = population.copy()
+    aerosol.particles.volume[:] = 2.0
+
+    np.testing.assert_allclose(wall_loss.rate(aerosol), -0.2 * initial / 2.0)
+    assert wall_loss.execute(aerosol, time_step=0.5) is aerosol
+    assert aerosol.particles.population is population
+    np.testing.assert_allclose(population, 0.9 * initial)
+
+    strategy.wall_half_angle = 0.0
+    before = population.copy()
+    with pytest.raises(ValueError, match="wall_half_angle"):
+        wall_loss.rate(aerosol)
+    with pytest.raises(ValueError, match="wall_half_angle"):
+        wall_loss.execute(aerosol, time_step=0.5)
+    np.testing.assert_array_equal(population, before)
+
+
 def test_init_with_spherical_strategy(spherical_strategy):
     wall_loss = WallLoss(wall_loss_strategy=spherical_strategy)
     assert wall_loss.wall_loss_strategy is spherical_strategy

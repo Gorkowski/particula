@@ -1,9 +1,14 @@
+---
+description: Find equations, assumptions, and validation comparisons for aerosol condensation, nucleation, coagulation, optical properties, and cloud activation.
+---
+
 # Theory
 
 Scientific equations, assumptions, and validation comparisons for aerosol work.
 Use the [Guide](../guide/index.md) for APIs and [Studies](../studies/index.md)
 for runnable workflows.
 
+- [Power, significance and process identifiability](methods/experimental-design.md)
 - [Spectral transport in an aerosol column](optics/spectral-transport.md)
 - [Surface reflection and satellite bands](optics/surface-and-sensor.md)
 - [Air motion and tracer transport in a stratocumulus eddy](dynamics/stratocumulus-eddy.md)
@@ -16,6 +21,7 @@ for runnable workflows.
 - [Activity and equilibria](thermodynamics/index.md)
 - [Condensation](dynamics/condensation-equations.md)
 - [Nucleation](dynamics/nucleation-equations.md)
+- [Brownian coagulation and distinct-pair sampling](dynamics/brownian-coagulation.md)
 - [Cloud-droplet coagulation](dynamics/cloud-droplet-coagulation/index.md)
 - [Ion–particle encounters](dynamics/ion-particle-encounters.md)
 - [Dynamic viscosity](../studies/examples/gas-transport/dynamic-viscosity.py)

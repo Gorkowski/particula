@@ -1,9 +1,14 @@
-# OpenCode
+---
+description: Install the Particula Helper package for OpenCode 2, verify that its aerosol modeling skills load, or use the standalone skills in a local checkout.
+---
+
+# Set up Particula Helper for OpenCode
+
+<a id="opencode"></a>
 
 ## Native OpenCode 2 package
 
-The adapter targets OpenCode 2.1.3 and pins `@opencode/plugin` 2.1.3.
-It registers the bundled skills from its own installed resources. Loading it reads
+The OpenCode 2 adapter registers the bundled skills from its own installed resources. Loading it reads
 package files only: it does not run Python, install dependencies into your
 project, or start simulations.
 

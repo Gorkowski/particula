@@ -1,8 +1,14 @@
-# Codex and ChatGPT
+---
+description: Install Particula Helper in Codex or a supported ChatGPT workspace, check the available aerosol skills, and run a first prompt in your project.
+---
+
+# Set up Particula Helper for Codex and ChatGPT
+
+<a id="codex-and-chatgpt"></a>
 
 ## Codex CLI
 
-Command syntax verified with Codex CLI 0.167.0:
+Add the Particula marketplace, install the plugin, and check that it appears in the list.
 
 ```bash
 codex plugin marketplace add uncscode/particula

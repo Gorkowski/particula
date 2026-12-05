@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import particula
 from particula._cpu_batch import detached
 from scripts.gpu_studies.cases import (
     StudyCase,
@@ -43,13 +44,31 @@ MODES = ("numpy", "direct", "prepared", "captured", "legacy", "evolution")
 def executable_hash():
     """Hash current library and study sources, including dirty files."""
     digest = hashlib.sha256()
-    for folder in (ROOT / "particula", Path(__file__).parent):
+    for prefix, folder in (
+        ("particula", Path(particula.__file__).resolve().parent),
+        ("scripts/gpu_studies", Path(__file__).parent),
+    ):
         for path in sorted(folder.rglob("*.py")):
-            if "tests" in path.parts or path.name == "conftest.py":
+            relative = path.relative_to(folder)
+            if (
+                "tests" in relative.parts
+                or relative.parts[0] == "docs"
+                or path.name == "conftest.py"
+            ):
                 continue
-            digest.update(path.relative_to(ROOT).as_posix().encode())
+            digest.update(f"{prefix}/{relative.as_posix()}".encode())
             digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def cpu_model():
+    """Return the Linux CPU model or the platform's processor identifier."""
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.is_file():
+        for line in cpuinfo.read_text().splitlines():
+            if line.startswith("model name"):
+                return line.partition(":")[2].strip()
+    return platform.processor() or platform.machine()
 
 
 def summary(samples):
@@ -410,14 +429,7 @@ def run(case, mode):
         _numpy(case, initial, processes, report)
     else:
         _gpu(case, initial, process, mode, report)
-    report["cpu_model"] = next(
-        (
-            line.split(":", 1)[1].strip()
-            for line in Path("/proc/cpuinfo").read_text().splitlines()
-            if line.startswith("model name")
-        ),
-        platform.processor(),
-    )
+    report["cpu_model"] = cpu_model()
     report["working_tree_dirty"] = bool(
         subprocess.check_output(
             ["git", "status", "--porcelain"],  # noqa: S607 -- trusted PATH

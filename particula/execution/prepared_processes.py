@@ -35,11 +35,31 @@ class _ProcessPlan:
         return dict(self.parameters)
 
 
+def default_coagulation_work(plans, particles, device):
+    """Choose a pair-search cap for fresh fixed-step Brownian preparation."""
+    from particula.gpu.kernels._coagulation_budget import CoagulationWorkConfig
+
+    # Plain Brownian is the canonical coagulation plan with no parameters.
+    if (
+        particles.n_boxes <= 4
+        and particles.n_particles >= 2048
+        and _ProcessPlan("coagulation") in plans
+    ):
+        import warp as wp
+
+        if wp.get_device(device).is_cuda:
+            return CoagulationWorkConfig(max_pair_lanes=16_384)
+    return CoagulationWorkConfig()
+
+
 def configure_coagulation_work(plans, config=None, subcycling=None):
     """Freeze resource policy and sampler version in built-in process plans."""
     from dataclasses import replace
 
-    from particula.gpu.kernels._coagulation_budget import CoagulationWorkConfig
+    from particula.gpu.kernels._coagulation_budget import (
+        DEFAULT_MAX_PAIR_LANES,
+        CoagulationWorkConfig,
+    )
 
     config = CoagulationWorkConfig() if config is None else config
     if not isinstance(config, CoagulationWorkConfig):
@@ -68,6 +88,9 @@ def configure_coagulation_work(plans, config=None, subcycling=None):
                     config.max_collision_buffer_bytes
                 ),
             )
+            # Preserve the canonical plan of existing default-cap checkpoints.
+            if config.max_pair_lanes != DEFAULT_MAX_PAIR_LANES:
+                values["max_pair_lanes"] = int(config.max_pair_lanes)
             if subcycling:
                 values["subcycling"] = (
                     1,
@@ -341,9 +364,9 @@ def _plan_coagulation(process: Any, aerosol: Aerosol) -> _ProcessPlan:  # noqa: 
 
 def _plan_wall_loss(process: Any, aerosol: Aerosol) -> _ProcessPlan:
     """Freeze neutral/charged chamber geometry and explicit electric fields."""
-    from particula.dynamics.wall_loss._native import _controls
     from particula.dynamics.wall_loss.wall_loss_strategies import (
         ChargedWallLossStrategy,
+        CylindricalWallLossStrategy,
         RectangularWallLossStrategy,
         SphericalWallLossStrategy,
     )
@@ -353,11 +376,26 @@ def _plan_wall_loss(process: Any, aerosol: Aerosol) -> _ProcessPlan:
         SphericalWallLossStrategy,
         RectangularWallLossStrategy,
         ChargedWallLossStrategy,
+        CylindricalWallLossStrategy,
     ):
         raise ValueError("wall-loss strategy has no prepared GPU translation")
     if aerosol.particles.distribution_type != "particle_resolved":
         raise ValueError("prepared wall loss requires particle_resolved")
-    _controls(strategy)
+    strategy._validate_configuration()
+    if type(strategy) is CylindricalWallLossStrategy:
+        return _ProcessPlan(
+            "wall_loss",
+            (
+                ("geometry", "cylindrical"),
+                (
+                    "wall_eddy_diffusivity",
+                    float(strategy.wall_eddy_diffusivity),
+                ),
+                ("chamber_radius", float(strategy.chamber_radius)),
+                ("chamber_height", float(strategy.chamber_height)),
+                ("mode", "neutral"),
+            ),
+        )
     charged = type(strategy) is ChargedWallLossStrategy
     geometry = (
         strategy.chamber_geometry
@@ -498,9 +536,15 @@ def _compile_coagulation(plan, context: BuiltinPreparationContext):
         hamaker_constant=plan.values.get("hamaker_constant"),
         relative_permittivity=plan.values.get("relative_permittivity"),
     )
-    from particula.gpu.kernels._coagulation_budget import CoagulationWorkConfig
+    from particula.gpu.kernels._coagulation_budget import (
+        DEFAULT_MAX_PAIR_LANES,
+        CoagulationWorkConfig,
+    )
 
     work_config = CoagulationWorkConfig(
+        max_pair_lanes=plan.values.get(
+            "max_pair_lanes", DEFAULT_MAX_PAIR_LANES
+        ),
         max_trials_per_box=plan.values["max_trials_per_box"],
         max_collision_buffer_bytes=plan.values["max_collision_buffer_bytes"],
     )

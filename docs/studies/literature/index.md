@@ -1,3 +1,7 @@
+---
+description: Explore aerosol and cloud research papers through reproducible Particula calculations, published measurements, and figures.
+---
+
 # Literature analyses
 
 Compare Particula calculations with chamber experiments, field measurements, and published models. Select a study to see the observations, the model assumptions, and where the predictions agree or diverge.
@@ -35,6 +39,12 @@ SABRE’s inferred N₂O₅ uptake probabilities vary more than small-mode surfa
 ## Organic chemistry and evaporation
 
 <div class="study-figures">
+
+[![The aircraft measured 19.7% of aged particle volume remaining. Particula fits give uptake of 0.074 with H:C withheld and 0.017 µg per standard m³ per ppbv excess CO with H:C fitted and additional particle oxidation.](../../images/williams-flats-smoke/toc.svg)\
+Different aging pathways fit the shift toward lower volatility in Williams Flats smoke](williams-flats-smoke/index.md)
+
+[![The observed glycinium-to-zwitterion ratio falls 32% between 64 and 82 minutes while central droplet optics predict a 14% increase.](../../images/angle-glycine/toc.svg)\
+Can nitric acid loss explain the Raman signal of a trapped glycine droplet?](angle-glycine/index.md)
 
 [![Manchester ternary mixture with a measured aerosol yield of 11.7%, a single-precursor estimate of 16.1% and a Particula bulk fit of 13.8%. At two hours, the measured and refitted size distributions peak in the same diameter bin. The model using bulk-fit chemistry peaks one bin larger.](../../images/manchester-soa/graphical-abstract.svg)\
 How well does Particula reproduce organic aerosol formation in the Manchester chamber?](evaporation-and-uptake/manchester-soa/index.md)
@@ -89,6 +99,9 @@ The Pallas activation measurements motivate a related exploration of which parti
 
 <div class="study-figures">
 
+[![At 70% organic volume on ammonium sulfate, measured activation-derived κ falls from C2 to C7 and rises at C8. Both model curves continue downward.](../../images/xiong-coated-salt/toc.svg)\
+One more carbon reverses the cloud activation trend in coated sulfate](xiong-coated-salt/index.md)
+
 [![Two sulfur pathways predict growth factors of 1.654 and 1.657, compared with the measured 1.67 ± 0.02.](../../images/xiong-sea-spray/toc.svg)\
 Two reaction pathways fit water uptake in SO₂-aged sea salt](particle-water-uptake/xiong-sea-spray/index.md)
 
@@ -106,6 +119,9 @@ A cloud activation fit predicts 49% more water than BAT at 95% humidity for one 
 ## Cloud droplets and precipitation
 
 <div class="study-figures">
+
+[![Soot measured below an Arctic cloud provides the model input. Selecting the largest cores first captures 31.5% of detected cores and 87.4% of their mass.](../../images/arctic-soot-selection/toc.svg)\
+Heavy soot in an Arctic cloud puts a ceiling on size-selective capture](arctic-soot-selection/index.md)
 
 [![Modeled peak ice crystals cross 409 m about 10–13 km upwind and pellet halves about 3 km upwind. The constant-yield fit misses the quiet camera record.](../../images/hyytiala-ice-burst/toc.svg)\
 Why Hyytiälä’s ice-crystal burst leaves the yield per breakup uncertain](hyytiala-ice-burst/index.md)
@@ -175,6 +191,8 @@ Adding settling and diffusion lowers predicted one-hour survival of 1 µm partic
 
 **Organic chemistry and evaporation**
 
+- [Different aging pathways fit the shift toward lower volatility in Williams Flats smoke](williams-flats-smoke/index.md)
+- [Can nitric acid loss explain the Raman signal of a trapped glycine droplet?](angle-glycine/index.md)
 - [How well does Particula reproduce organic aerosol formation in the Manchester chamber?](evaporation-and-uptake/manchester-soa/index.md)
 - [Manchester’s ternary aerosol declined while the fitted reaction network still predicted growth](evaporation-and-uptake/manchester-network-growth/index.md)
 - [Twelve of 15 Manchester runs improved, yet the average joint error rose](evaporation-and-uptake/manchester-campaign-performance/index.md)
@@ -194,6 +212,7 @@ Adding settling and diffusion lowers predicted one-hour survival of 1 µm partic
 
 **Water uptake by salts and organic compounds**
 
+- [One more carbon reverses the cloud activation trend in coated sulfate](xiong-coated-salt/index.md)
 - [Two reaction pathways fit water uptake in SO₂-aged sea salt](particle-water-uptake/xiong-sea-spray/index.md)
 - [BAT and AIOMFAC both overpredict water activity at all 12 measured citric acid concentrations](particle-water-uptake/citric-acid/index.md)
 - [BAT reverses the measured ordering of pinic and phthalic acid hygroscopicity at cloud activation](particle-water-uptake/bat-ccn.md)
@@ -201,6 +220,7 @@ Adding settling and diffusion lowers predicted one-hour survival of 1 µm partic
 
 **Cloud droplets and precipitation**
 
+- [Heavy soot in an Arctic cloud puts a ceiling on size-selective capture](arctic-soot-selection/index.md)
 - [Why Hyytiälä’s ice-crystal burst leaves the yield per breakup uncertain](hyytiala-ice-burst/index.md)
 - [Where did the large droplets in the REACh cloud chamber come from?](reach-droplets/index.md)
 - [Reconstructing particle growth in the Jeju Island cloud chamber](jeju-chamber/index.md)

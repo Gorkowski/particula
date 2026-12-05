@@ -1,3 +1,7 @@
+---
+description: Find runnable Python scripts for aerosol and cloud studies, with the source code, sample inputs, saved figures, and execution requirements for each example.
+---
+
 # All runnable Python scripts
 
 <a id="deliberate-result-refresh"></a>
@@ -5,6 +9,8 @@
 <a id="run-and-adapt-an-example"></a>
 
 The catalog lists each registered Python script once. Each entry leads to its source, saved results and required inputs. In the installed documentation bundle, scripts that need helpers or data have a complete ZIP beside the Python file.
+
+To adapt a script with your coding assistant, [set up Particula Helper](../guide/agent-plugins/index.md) and ask it to identify the inputs and units before changing a parameter.
 
 <!-- STUDY_LIST_START -->
 - [A 100 nm mobility channel also admits larger, multiply charged NaCl collectors](literature/nacl-scavenging/nacl_scavenging.py)
@@ -25,12 +31,14 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Build on the CPU, evolve on CUDA, analyze on the CPU](tutorials/working-with-gpu/gpu_prepared_quick_start.py)
 - [Calculate scattering as a salt droplet takes up water](validation/optics/wet-bisulfate/wet_bisulfate.py)
 - [Can a delayed product reveal a hidden intermediate?](examples/custom-processes/discover_hidden_intermediate.py)
+- [Can a DMA–CCN scan resolve organic co-condensation?](examples/experimental-design/activation.py)
 - [Can a recorded ascent reproduce droplet growth and close two gas budgets?](examples/thermodynamics/parcel-experiments/parcel_replay.py)
 - [Can bulk optics resolve aerosol mixing state?](validation/material-properties/optical-mixing-state/infer_mixing_state.py)
 - [Can Particula reproduce the cavity’s tracer circulation?](validation/prescribed-flow/cavity_replay.py)
 - [Can partitioning explain two measured isomer time histories?](literature/pinic-isomers/isomer_history.py)
 - [Can ship-track nitric acid predict the two marine events?](literature/sea2cloud-events/marine_history.py)
 - [Can the timing of ascent change cloud activation at the same final height?](examples/thermodynamics/parcel-experiments/transient_parcel.py)
+- [Can vapor measurements separate slow diffusion from low volatility?](examples/experimental-design/evaporation.py)
 - [Capture and replay a native CUDA schedule](tutorials/working-with-gpu/resident/gpu_resident_graph_capture.py)
 - [Change a model state without losing its meaning](tutorials/building-an-aerosol/native_state_access.py)
 - [Charge-dependent Brownian collisions on CUDA](validation/coagulation/charged-aerosols/gpu_charged_models.py)
@@ -40,6 +48,7 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Choose an activity model by the comparison it enables](examples/thermodynamics/activity/activity_tutorial.py)
 - [Cloud-droplet collision kernel against DNS](validation/cloud-droplet-collisions/dns-kernel-comparison.py)
 - [Compare activity rules along a composition path](examples/thermodynamics/particle-properties/activity_functions.py)
+- [Compare Brownian collection distances and replay same-bin sampling](validation/coagulation/brownian-kernel/brownian_validation.py)
 - [Compare chamber geometry and competing particle processes](examples/particle-processes/wall-loss/wall_loss_tutorial.py)
 - [Compare coagulation after matching distribution units](tutorials/coagulation-populations/coagulation_4_compared.py)
 - [Compare count loss and droplet growth at Mt. Soledad](literature/particle-water-uptake/mt-soledad/droplet_response.py)
@@ -53,6 +62,7 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Compare particle capture laws at the same incoming flux](literature/cloud-1833/growth_law_comparison.py)
 - [Compare the 220 nm ocimene measurements with two 60 nm forecasts](literature/evaporation-and-uptake/liu-terpene/compare_residues.py)
 - [Compare two Sea2Cloud event peaks with finite local production](literature/sea2cloud-events/sea2cloud_events.py)
+- [Compare wildfire smoke before and after heating](literature/williams-flats-smoke/compare.py)
 - [Competition for a finite water-vapor reservoir](tutorials/condensation/condensation_3_massresolved.py)
 - [Condensation in radius bins](tutorials/condensation/condensation_1_bin.py)
 - [Configure chamber loss without a unit mismatch](examples/particle-processes/wall-loss/wall_loss_builders_factory.py)
@@ -70,6 +80,7 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Direct CUDA nucleation with explicit species mapping](tutorials/working-with-gpu/direct-kernels/gpu_direct_nucleation.py)
 - [Distinguish chemical conversion from a timed emission and dilution](examples/custom-processes/timed_box_chemistry.py)
 - [Distinguish dry-phase oscillation from physical droplet relaxation](validation/condensation/adaptive/adaptive_cloud_relaxation.py)
+- [Does a close C8 prediction recover the change from C7?](literature/xiong-coated-salt/compare_chains.py)
 - [Does heating make a fixed vapor inventory less saturated?](tutorials/building-an-aerosol/gas/vapor_pressure.py)
 - [Does moving an absorbing layer change where sunlight is lost?](examples/coupled-populations/radiation/layer_altitude.py)
 - [Does neutral attraction survive averaging over MAM4xx modes?](literature/mam4xx-coagulation/mode_attraction.py)
@@ -110,6 +121,7 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [How long can a ridge crossing lift a parcel above water saturation?](examples/thermodynamics/parcel-experiments/mountain_wave.py)
 - [How long does an evaporating droplet take to reach two-liquid equilibrium?](examples/thermodynamics/equilibria/aiomfac_evaporating_droplet.py)
 - [How many particles remain eligible to activate as a chamber is diluted?](examples/thermodynamics/activity/equilibrium_ccn_spectrum.py)
+- [How much does ground elevation vary across Glendale?](examples/glendale_terrain.py)
 - [How much energy accompanies a condensation step?](examples/particle-processes/condensation/condensation_latent_heat.py)
 - [How much less energy does the modeled summer cloud reflect in a day?](literature/bai-limonene/reflected_energy.py)
 - [How strongly does curvature raise equilibrium vapor pressure?](examples/thermodynamics/particle-properties/particle_surface_tutorial.py)
@@ -128,11 +140,13 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Radial distribution of droplet pairs](validation/cloud-droplet-collisions/dns-radial-distribution-comparison.py)
 - [Radial relative velocity of droplet pairs](validation/cloud-droplet-collisions/dns-radial-relative-velocity-comparison.py)
 - [Read a particle counter log and a mobility size spectrum](examples/measurement_import.py)
+- [Reconstruct the size-selective capture ceiling](literature/arctic-soot-selection/check_selection.py)
 - [Record aerosol extinction at 10 Hz during hygroscopic growth](validation/material-properties/optical-recording/dense_optical_history.py)
 - [Recorded GPU benchmark viewer](benchmarks/historical-coagulation/gpu_benchmarks.py)
 - [Recover the half-second large-droplet shortfall](literature/reach-droplets/burst.py)
 - [Recovering initial particle sizes after condensation](validation/condensation/initial-size/infer_initial_radius.py)
 - [Repeated source pulses in a cooling and warming aerosol](examples/coupled-populations/chambers/gpu_prepared_cyclic_chamber.py)
+- [Replay the measured Raman changes and carrier-gas switch](literature/angle-glycine/raman_replay.py)
 - [Replay the measured sulfur response in a cooling flue gas](literature/straw-combustion/straw_combustion.py)
 - [Reproduce the CLOUD ion balance and clearing test](literature/cloud-ion-humidity/cloud_ion_humidity.py)
 - [Reproduce the turbulent shear drop spectrum](literature/shear-drop-spectrum/shear_drop_spectrum.py)
@@ -172,6 +186,8 @@ The catalog lists each registered Python script once. Each entry leads to its so
 - [Which of 1,000 drying droplets first separate into two liquids?](examples/thermodynamics/equilibria/aiomfac_mixing_state_ramp.py)
 - [Which Pallas dates require salt enrichment at 120 nm?](literature/pallas-activation/daily_salt.py)
 - [Which parcel solver reaches the same accuracy targets faster?](examples/thermodynamics/adaptive_moist_parcel.py)
+- [Which particle losses distinguish two collision kernels?](examples/experimental-design/coagulation.py)
+- [Which particle products return to the gas after a purge?](examples/experimental-design/chemistry.py)
 - [Which particles reach the surface beneath a cloud eddy?](examples/gas-transport/cloud_particle_settling.py)
 - [Π Chamber droplet gain and background count in a two-layer seed-growth model](literature/pi-chamber-lidar/closure.py)
 <!-- STUDY_LIST_END -->

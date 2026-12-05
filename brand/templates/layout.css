@@ -1,0 +1,19 @@
+@import '../design-tokens.css';
+@import '../typography.css';
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--particula-ink);
+  background: var(--particula-cloud);
+  font: var(--particula-weight-body) 1rem/1.5 var(--particula-font-sans);
+}
+h1 { color: var(--particula-forest); line-height: 1.12; }
+h1 { margin: .35em 0; font-weight: var(--particula-weight-title); }
+p { margin: .3em 0 .8em; }
+.logo { display: block; width: 8em; height: auto; }
+.meta { color: var(--particula-gray); }
+@media print {
+  * { print-color-adjust: exact; }
+  body { background: white; }
+}

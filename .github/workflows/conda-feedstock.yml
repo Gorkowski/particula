@@ -16,12 +16,18 @@ on:
       - scripts/**
       - license
       - website/examples.json
+      - website/public/study-data/angle-glycine/raman-signals.zip
+      - website/public/study-data/arctic-soot-selection/study.zip
       - website/public/study-data/bai-limonene/monthly.csv
       - website/public/study-data/hyytiala-ice-burst/*.zip
       - website/public/study-data/reach-droplets/figure-data.zip
       - website/public/study-data/pi-chamber-lidar/source-data.zip
+      - website/public/study-data/williams-flats-smoke/replay.zip
+      - website/public/study-data/xiong-coated-salt/plot-data.zip
       - studies/aiomfac-mixing-state/*.py
       - studies/hyytiala-ice-burst/**
+      - studies/experimental_design/**
+      - studies/liu-terpene/viscosity/radial/radial.py
       - studies/liu-terpene/uncertainty/estimate.py
       - studies/cloud-1833/full-transfer/stage-scores.csv
       - studies/mt-soledad/figures/optical-spectrum.csv
@@ -59,7 +65,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Check version and release infrastructure changes
@@ -78,7 +84,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install read-only recipe parser and test dependencies

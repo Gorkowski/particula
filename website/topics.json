@@ -134,7 +134,7 @@
     {
       "id": "activity",
       "label": "Chemical activity",
-      "description": "Compare ideal mixing, hygroscopicity, and nonideal organic–water interactions.",
+      "description": "Choose a composition scale and a mixing model for water, organics and electrolytes.",
       "parent": "composition",
       "order": 0,
       "icon": "activity",
@@ -146,7 +146,8 @@
         "κ",
         "hygroscopicity",
         "BAT",
-        "Raoult"
+        "Raoult",
+        "AIOMFAC"
       ],
       "prerequisites": [],
       "related": [
@@ -178,7 +179,7 @@
     {
       "id": "optics",
       "label": "Optical properties",
-      "description": "Calculate sphere scattering, absorption, polarization, and population optical depth.",
+      "description": "Connect light scattering by a sphere to bulk extinction, measured spectra and solar flux.",
       "parent": "composition",
       "order": 2,
       "icon": "optics",
@@ -191,7 +192,11 @@
         "refractive index",
         "extinction",
         "polarization",
-        "optical depth"
+        "optical depth",
+        "solar flux",
+        "optical retrieval",
+        "optical heating",
+        "optical history"
       ],
       "prerequisites": [
         "size"
@@ -986,11 +991,12 @@
       "aliases": [],
       "search_phrases": [
         "BAT activity",
-        "nonideal activity"
+        "nonideal activity",
+        "AIOMFAC activity"
       ],
       "prerequisites": [],
       "related": [],
-      "context": "Nonideal models introduce interactions beyond an ideal mixing rule. Comparisons require matched composition, temperature, and model applicability; departures from unity are model predictions rather than direct observations.",
+      "context": "Molecular interactions can shift a component’s activity away from its mole fraction. BAT describes a binary water–organic mixture. AIOMFAC can also represent organic and inorganic components in electrolyte mixtures. Compare activities at the same composition and temperature, with the phase assumptions and reference scale used by each model.",
       "investigation": "Where does the BAT activity prediction depart most from ideal mixing along a composition path?"
     },
     {
@@ -1139,6 +1145,87 @@
       ],
       "context": "Particle geometry and surface separation set the energy landscape of an encounter. Its barrier can suppress collisions even when the energy becomes attractive close to contact.",
       "investigation": "At fixed sizes, how does charging the smaller sphere change the measured and predicted rate?"
+    },
+    {
+      "id": "experimental-design",
+      "label": "Experimental design and inference",
+      "description": "Connect process swaps to expected observations and choose measurements that can resolve a physical difference.",
+      "parent": "methods",
+      "order": 3,
+      "icon": "experimental-design",
+      "aliases": [],
+      "search_phrases": [
+        "design an experiment",
+        "discriminate processes"
+      ],
+      "prerequisites": [],
+      "related": [],
+      "context": "A simulation can predict the same reading for different processes. Compare expected instrument signals after fitting each candidate, then evaluate how calibration and independent runs affect the decision.",
+      "investigation": "Which change in the experiment would separate mechanisms that fit the same baseline observations?"
+    },
+    {
+      "id": "observation-uncertainty",
+      "label": "Observation models and measurement uncertainty",
+      "description": "Map aerosol state to a measured quantity and propagate the uncertainties shared by readings.",
+      "parent": "experimental-design",
+      "order": 0,
+      "icon": "observation-uncertainty",
+      "aliases": [],
+      "search_phrases": [
+        "instrument response",
+        "correlated calibration",
+        "detection limits"
+      ],
+      "prerequisites": [],
+      "related": [
+        "statistical-power"
+      ],
+      "context": "Sampling time, detection efficiency and shared calibration alter what is recorded. Simulating their joint variation shows which uncertainties survive averaging.",
+      "investigation": "How does a calibration drift shared by a campaign alter the spread of a two-channel contrast?"
+    },
+    {
+      "id": "statistical-power",
+      "label": "Statistical power and significance",
+      "description": "Estimate detection and false-positive probabilities for a specified effect and experiment.",
+      "parent": "experimental-design",
+      "order": 1,
+      "icon": "statistical-power",
+      "aliases": [],
+      "search_phrases": [
+        "power analysis",
+        "type I and type II error"
+      ],
+      "prerequisites": [
+        "observation-uncertainty"
+      ],
+      "related": [
+        "observation-uncertainty",
+        "process-identifiability"
+      ],
+      "context": "A threshold calibrated on reference campaigns can be evaluated on independent reference and alternative campaigns. The resulting power applies to a specified alternative and error model.",
+      "investigation": "How many independent runs reach the power target, and which calibration uncertainty sets a ceiling?"
+    },
+    {
+      "id": "process-identifiability",
+      "label": "Process identifiability",
+      "description": "Ask which competing mechanisms remain compatible with observations after fitting uncertain inputs.",
+      "parent": "experimental-design",
+      "order": 2,
+      "icon": "process-identifiability",
+      "aliases": [],
+      "search_phrases": [
+        "model comparison",
+        "process attribution",
+        "structural identifiability"
+      ],
+      "prerequisites": [
+        "observation-uncertainty"
+      ],
+      "related": [
+        "statistical-power"
+      ],
+      "context": "Two mechanisms can give the same bulk trace when their rates are fitted. A held-out signal that responds differently to the products can separate them.",
+      "investigation": "After both candidates refit the size distribution, does a vapor or composition channel distinguish them?"
     }
   ],
   "resources": [
@@ -1215,8 +1302,16 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/optics/index.md",
-            "label": "How to use this"
+            "target": "docs/guide/optics/optical-history.md",
+            "label": "Record an optical history"
+          },
+          {
+            "target": "docs/guide/optics/inverse-modeling.md",
+            "label": "Fit a bulk optical measurement"
+          },
+          {
+            "target": "docs/guide/optics/optical-heating.md",
+            "label": "Couple light absorption to particle heating"
           },
           {
             "target": "docs/studies/validation/material-properties/cuda-optics/index.md",
@@ -1300,7 +1395,7 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/processes/activity.md",
+            "target": "docs/guide/processes/activity/bat.md",
             "label": "How to use this"
           },
           {
@@ -1536,8 +1631,12 @@
         ],
         "relations": [
           {
-            "target": "docs/guide/optics/index.md",
-            "label": "How to use this"
+            "target": "docs/guide/optics/sphere-scattering.md",
+            "label": "Calculate single-sphere optics"
+          },
+          {
+            "target": "docs/guide/optics/population-extinction.md",
+            "label": "Evaluate optical properties for a particle population"
           }
         ]
       }
@@ -1557,8 +1656,8 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/optics/index.md",
-            "label": "How to use this"
+            "target": "docs/guide/optics/sphere-scattering.md",
+            "label": "Calculate single-sphere optics"
           }
         ]
       }
@@ -2182,7 +2281,9 @@
         ],
         "companions": [
           "docs/studies/benchmarks/prepared-scaling/campaign.md",
-          "docs/studies/benchmarks/prepared-scaling/qualification.md"
+          "docs/studies/benchmarks/prepared-scaling/qualification.md",
+          "docs/studies/benchmarks/prepared-scaling/single-box.md",
+          "docs/studies/benchmarks/prepared-scaling/multiple-boxes.md"
         ],
         "relations": [
           {
@@ -3048,6 +3149,102 @@
       "tocSource": "studies/dunne-cloud/monte-carlo/toc.py"
     },
     {
+      "source": "docs/studies/literature/angle-glycine/index.md",
+      "title": "Can nitric acid loss explain the Raman signal of a trapped glycine droplet?",
+      "topic": "partitioning",
+      "also": [
+        "activity",
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "angle-glycine",
+        "runs": [
+          "angle-glycine-raman-replay"
+        ],
+        "companions": [
+          "docs/studies/literature/angle-glycine/inventory.md",
+          "docs/studies/literature/angle-glycine/process-fits.md",
+          "docs/studies/literature/angle-glycine/optics.md",
+          "docs/studies/literature/angle-glycine/raman-tests.md",
+          "docs/studies/literature/angle-glycine/resources.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/activity.md",
+            "label": "Solution activity"
+          },
+          {
+            "target": "docs/guide/optics/index.md",
+            "label": "Particle optics"
+          }
+        ]
+      },
+      "tocFigure": "angle-glycine/toc.svg",
+      "tocSource": "docs/studies/literature/angle-glycine/toc.svg.in"
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/inventory.md",
+      "title": "Does the trapped droplet contain enough nitrate to explain the pH rise?",
+      "topic": "partitioning",
+      "also": [
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/process-fits.md",
+      "title": "Which reaction pathways can account for the glycine response?",
+      "topic": "activity",
+      "also": [
+        "partitioning"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/optics.md",
+      "title": "Can droplet optics explain the changing Raman bands?",
+      "topic": "optics",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/raman-tests.md",
+      "title": "Three tests using the existing Raman bands",
+      "topic": "chambers",
+      "also": [
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/resources.md",
+      "title": "Data, model sources and figure guide",
+      "topic": "verification-scientific",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/angle-glycine/raman_replay.py",
+      "title": "Replay the measured Raman changes and carrier-gas switch",
+      "topic": "optics",
+      "also": [
+        "chambers"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
       "source": "docs/studies/literature/evaporation-and-uptake/liu-terpene/index.md",
       "title": "Two mechanisms fit the 220 nm β-ocimene residue and predict different losses at 60 nm",
       "topic": "condensation",
@@ -3420,7 +3617,7 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/processes/activity.md",
+            "target": "docs/guide/processes/activity/bat.md",
             "label": "How to use this"
           },
           {
@@ -3519,7 +3716,7 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/processes/activity.md",
+            "target": "docs/guide/processes/activity/kappa.md",
             "label": "How to use this"
           },
           {
@@ -3830,11 +4027,72 @@
     },
     {
       "source": "docs/guide/optics/index.md",
-      "title": "Optical calculations",
+      "title": "Choose an optical calculation",
       "topic": "optics",
       "also": [],
       "role": "Guide",
       "start_here": true
+    },
+    {
+      "source": "docs/guide/optics/sphere-scattering.md",
+      "title": "Calculate scattering and polarization for a sphere",
+      "topic": "optics",
+      "also": [
+        "size"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/optics/population-extinction.md",
+      "title": "Calculate population extinction and optical depth",
+      "topic": "optics",
+      "also": [
+        "representations-measures"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/optics/solar-flux.md",
+      "title": "Calculate solar flux through a parcel or column",
+      "topic": "optics",
+      "also": [
+        "parcels"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/optics/optical-history.md",
+      "title": "Record an optical history",
+      "topic": "optics",
+      "also": [
+        "cpu",
+        "gpu"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/optics/inverse-modeling.md",
+      "title": "Infer aerosol properties from optical measurements",
+      "topic": "optics",
+      "also": [
+        "verification-scientific"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/optics/optical-heating.md",
+      "title": "Model particle heating by absorbed light",
+      "topic": "optics",
+      "also": [
+        "condensation-energy"
+      ],
+      "role": "Guide",
+      "start_here": false
     },
     {
       "source": "docs/guide/processes/psl-mobility.md",
@@ -3970,9 +4228,41 @@
     },
     {
       "source": "docs/guide/processes/activity.md",
-      "title": "Activity System",
+      "title": "Choose an activity model",
       "topic": "activity",
-      "also": [],
+      "also": [
+        "activity-ideal"
+      ],
+      "role": "Guide",
+      "start_here": true
+    },
+    {
+      "source": "docs/guide/processes/activity/kappa.md",
+      "title": "Estimate water activity with κ",
+      "topic": "activity-kappa",
+      "also": [
+        "activity"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/processes/activity/bat.md",
+      "title": "Model a water–organic mixture with BAT",
+      "topic": "activity-nonideal",
+      "also": [
+        "activity"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/processes/activity/aiomfac.md",
+      "title": "Model activities and phase equilibrium with AIOMFAC",
+      "topic": "activity-nonideal",
+      "also": [
+        "activity"
+      ],
       "role": "Guide",
       "start_here": false
     },
@@ -4327,7 +4617,7 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/processes/activity.md",
+            "target": "docs/guide/processes/activity/bat.md",
             "label": "How to use this"
           }
         ]
@@ -4614,6 +4904,45 @@
       "tocSource": "docs/studies/literature/particle-water-uptake/bat-ccn.toc.svg.in"
     },
     {
+      "source": "docs/theory/dynamics/brownian-coagulation.md",
+      "title": "Brownian coagulation and distinct-pair sampling",
+      "topic": "brownian",
+      "also": [],
+      "role": "Theory",
+      "start_here": true
+    },
+    {
+      "source": "docs/studies/validation/coagulation/brownian-kernel/index.md",
+      "title": "Brownian kernel and same-bin sampling validation",
+      "topic": "brownian",
+      "also": [
+        "verification-scientific"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "brownian-kernel-validation",
+        "runs": [
+          "brownian-kernel-validation"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/dynamics/brownian-coagulation.md",
+            "label": "Theory and derivation"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/validation/coagulation/brownian-kernel/brownian_validation.py",
+      "title": "Compare Brownian collection distances and replay same-bin sampling",
+      "topic": "brownian",
+      "also": [],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
       "source": "docs/theory/dynamics/interparticle-forces.md",
       "title": "From sphere interactions to an aerosol kernel",
       "topic": "interparticle-forces",
@@ -4800,6 +5129,22 @@
       "source": "docs/studies/benchmarks/prepared-scaling/campaign.md",
       "title": "Measured cost and accuracy of prepared simulations",
       "topic": "verification-scientific",
+      "also": [],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/benchmarks/prepared-scaling/single-box.md",
+      "title": "CPU and GPU scaling in one aerosol box",
+      "topic": "gpu-prepared",
+      "also": [],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/benchmarks/prepared-scaling/multiple-boxes.md",
+      "title": "CPU and GPU scaling across independent aerosol boxes",
+      "topic": "gpu-prepared",
       "also": [],
       "role": "Studies",
       "start_here": false
@@ -5882,8 +6227,8 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/optics/index.md",
-            "label": "Optical inputs and units"
+            "target": "docs/guide/optics/sphere-scattering.md",
+            "label": "Choose wet particle radius and refractive index"
           }
         ]
       }
@@ -5931,6 +6276,10 @@
         ],
         "companions": [],
         "relations": [
+          {
+            "target": "docs/guide/processes/activity/aiomfac.md",
+            "label": "Configure AIOMFAC activity"
+          },
           {
             "target": "docs/studies/examples/thermodynamics/parcel-experiments/aiomfac_multivapor_parcel.py",
             "label": "Compare the same dissolved mixture in another flow"
@@ -6096,7 +6445,7 @@
         "companions": [],
         "relations": [
           {
-            "target": "docs/guide/processes/activity.md",
+            "target": "docs/guide/processes/activity/aiomfac.md",
             "label": "Choose the phase-aware activity model"
           },
           {
@@ -6133,7 +6482,7 @@
         ],
         "relations": [
           {
-            "target": "docs/guide/optics/index.md",
+            "target": "docs/guide/optics/sphere-scattering.md",
             "label": "Light scattering by spherical particles"
           }
         ]
@@ -6432,6 +6781,87 @@
         "condensation",
         "parcels"
       ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/index.md",
+      "title": "One more carbon reverses the cloud activation trend in coated sulfate",
+      "topic": "activity-kappa",
+      "also": [
+        "surface",
+        "parcels",
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "xiong-coated-salt",
+        "runs": [
+          "xiong-coated-salt-chains"
+        ],
+        "companions": [
+          "docs/studies/literature/xiong-coated-salt/c2-inventory.md",
+          "docs/studies/literature/xiong-coated-salt/phase-and-interface.md",
+          "docs/studies/literature/xiong-coated-salt/cloud-response.md",
+          "docs/studies/literature/xiong-coated-salt/reproducibility.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/processes/parcels.md",
+            "label": "Follow water and particles through a rising parcel"
+          }
+        ]
+      },
+      "tocFigure": "xiong-coated-salt/toc.svg",
+      "tocSource": "studies/xiong-coated-salt/plots/toc.py"
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/c2-inventory.md",
+      "title": "What C2 reveals about salt access and dry particle size",
+      "topic": "activity-kappa",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/phase-and-interface.md",
+      "title": "What the drying particle and wet interface tell us about C8",
+      "topic": "surface",
+      "also": [
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/cloud-response.md",
+      "title": "How a coating changes cloud droplet number, radius and optical depth",
+      "topic": "parcels",
+      "also": [
+        "optics",
+        "activity-kappa"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/reproducibility.md",
+      "title": "Reproduce the coated-salt comparison",
+      "topic": "activity-kappa",
+      "also": [
+        "parcels"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/xiong-coated-salt/compare_chains.py",
+      "title": "Does a close C8 prediction recover the change from C7?",
+      "topic": "activity-kappa",
+      "also": ["surface"],
       "role": "Studies",
       "start_here": false
     },
@@ -7132,6 +7562,24 @@
       }
     },
     {
+      "source": "docs/guide/data-sources/index.md",
+      "title": "Data sources",
+      "topic": "applications",
+      "also": [
+        "atmosphere"
+      ],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
+      "source": "docs/guide/data-sources/usgs-3dep.md",
+      "title": "Collect USGS 3DEP terrain tiles",
+      "topic": "atmosphere",
+      "also": [],
+      "role": "Guide",
+      "start_here": false
+    },
+    {
       "source": "docs/guide/data-model/arm-aerosol.md",
       "title": "Process ARM aerosol instrument data",
       "topic": "representations-measures",
@@ -7315,7 +7763,7 @@
             "label": "Surface reflection and satellite observables"
           },
           {
-            "target": "docs/guide/optics/index.md",
+            "target": "docs/guide/optics/solar-flux.md",
             "label": "Set up a spectral column calculation"
           }
         ]
@@ -7343,7 +7791,7 @@
             "label": "Spectral transport in parcels and columns"
           },
           {
-            "target": "docs/guide/optics/index.md",
+            "target": "docs/guide/optics/solar-flux.md",
             "label": "Set up a spectral column calculation"
           }
         ]
@@ -7716,6 +8164,258 @@
       ],
       "role": "Studies",
       "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/arctic-soot-selection/index.md",
+      "title": "Heavy soot in an Arctic cloud puts a ceiling on size-selective capture",
+      "topic": "atmosphere",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "arctic-soot-selection",
+        "runs": [
+          "arctic-soot-selection"
+        ],
+        "companions": [
+          "docs/studies/literature/arctic-soot-selection/flight-comparisons.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/studies/literature/pallas-cloud-probes/index.md",
+            "label": "Compare how cloud probes assign droplet sizes"
+          }
+        ]
+      },
+      "tocFigure": "arctic-soot-selection/toc.svg",
+      "tocSource": "docs/studies/literature/arctic-soot-selection/toc.svg.in"
+    },
+    {
+      "source": "docs/studies/literature/arctic-soot-selection/flight-comparisons.md",
+      "title": "What the four Arctic flights let us compare",
+      "topic": "atmosphere",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/arctic-soot-selection/check_selection.py",
+      "title": "Reconstruct the size-selective capture ceiling",
+      "topic": "atmosphere",
+      "also": [
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/williams-flats-smoke/index.md",
+      "title": "Different aging pathways fit the shift toward lower volatility in Williams Flats smoke",
+      "topic": "partitioning",
+      "also": [
+        "atmosphere",
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "williams-flats-smoke",
+        "runs": [
+          "williams-flats-smoke"
+        ],
+        "companions": [
+          "docs/studies/literature/williams-flats-smoke/methods.md"
+        ],
+        "relations": [
+          {
+            "target": "docs/guide/optics/index.md",
+            "label": "Optical response of a particle population"
+          },
+          {
+            "target": "docs/guide/processes/activity.md",
+            "label": "Water activity and organic activity models"
+          }
+        ]
+      },
+      "tocFigure": "williams-flats-smoke/toc.svg",
+      "tocSource": "docs/studies/literature/williams-flats-smoke/toc.svg.in"
+    },
+    {
+      "source": "docs/studies/literature/williams-flats-smoke/methods.md",
+      "title": "How the Williams Flats measurements constrain the parcel and heater fits",
+      "topic": "partitioning",
+      "also": [
+        "atmosphere",
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/literature/williams-flats-smoke/compare.py",
+      "title": "Compare wildfire smoke before and after heating",
+      "topic": "partitioning",
+      "also": [
+        "atmosphere",
+        "size"
+      ],
+      "role": "Studies",
+      "start_here": false
+    },
+    {
+      "source": "docs/studies/examples/glendale_terrain.py",
+      "title": "How much does ground elevation vary across Glendale?",
+      "topic": "atmosphere",
+      "also": [],
+      "role": "Studies",
+      "study": {
+        "id": "glendale-terrain",
+        "runs": [
+          "glendale-terrain"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "label": "Retrieve USGS elevation tiles",
+            "target": "docs/guide/data-sources/usgs-3dep.md"
+          }
+        ]
+      }
+    },
+    {
+      "source": "docs/studies/examples/experimental-design/index.md",
+      "title": "Experimental design and process discrimination",
+      "topic": "experimental-design",
+      "also": [],
+      "role": "Studies",
+      "start_here": true
+    },
+    {
+      "source": "docs/theory/methods/experimental-design.md",
+      "title": "Which aerosol processes can an experiment distinguish?",
+      "topic": "statistical-power",
+      "also": [
+        "experimental-design",
+        "observation-uncertainty",
+        "process-identifiability"
+      ],
+      "role": "Theory",
+      "start_here": true
+    },
+    {
+      "source": "docs/studies/examples/experimental-design/coagulation.py",
+      "title": "Which particle losses distinguish two collision kernels?",
+      "topic": "statistical-power",
+      "also": [
+        "brownian",
+        "interparticle-forces"
+      ],
+      "role": "Studies",
+      "start_here": true,
+      "study": {
+        "id": "experimental-design-coagulation",
+        "runs": [
+          "experimental-design-coagulation"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/methods/experimental-design.md",
+            "label": "Statistical derivation"
+          }
+        ],
+        "order": 1
+      }
+    },
+    {
+      "source": "docs/studies/examples/experimental-design/activation.py",
+      "title": "Can a DMA–CCN scan resolve organic co-condensation?",
+      "topic": "observation-uncertainty",
+      "also": [
+        "activity-kappa",
+        "condensation"
+      ],
+      "role": "Studies",
+      "start_here": true,
+      "study": {
+        "id": "experimental-design-activation",
+        "runs": [
+          "experimental-design-activation"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/methods/experimental-design.md",
+            "label": "Statistical derivation"
+          }
+        ],
+        "order": 2
+      }
+    },
+    {
+      "source": "docs/studies/examples/experimental-design/evaporation.py",
+      "title": "Can vapor measurements separate slow diffusion from low volatility?",
+      "topic": "process-identifiability",
+      "also": [
+        "condensation",
+        "observation-uncertainty"
+      ],
+      "role": "Studies",
+      "start_here": true,
+      "study": {
+        "id": "experimental-design-evaporation",
+        "runs": [
+          "experimental-design-evaporation"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/methods/experimental-design.md",
+            "label": "Statistical derivation"
+          }
+        ],
+        "order": 3
+      }
+    },
+    {
+      "source": "docs/studies/examples/experimental-design/chemistry.py",
+      "title": "Which particle products return to the gas after a purge?",
+      "topic": "process-identifiability",
+      "also": [
+        "chambers",
+        "optics"
+      ],
+      "role": "Studies",
+      "start_here": false,
+      "study": {
+        "id": "experimental-design-chemistry",
+        "runs": [
+          "experimental-design-chemistry"
+        ],
+        "companions": [],
+        "relations": [
+          {
+            "target": "docs/theory/methods/experimental-design.md",
+            "label": "Statistical derivation"
+          }
+        ],
+        "order": 4
+      }
+    },
+    {
+      "source": "docs/guide/experimental-design.md",
+      "title": "Predict what an experiment can distinguish",
+      "topic": "experimental-design",
+      "also": [
+        "observation-uncertainty",
+        "process-identifiability"
+      ],
+      "role": "Guide",
+      "start_here": true
     }
   ],
   "supporting": [
@@ -7814,6 +8514,14 @@
     {
       "source": "docs/guide/agent-plugins/opencode.md",
       "reason": "Supporting setup or migration guidance; retained in Guide navigation."
+    },
+    {
+      "source": "docs/guide/agent-plugins/reference.md",
+      "reason": "Installation troubleshooting and package reference for Particula Helper."
+    },
+    {
+      "source": "docs/guide/agent-plugins/skills.md",
+      "reason": "Reference for the skills loaded by Particula Helper."
     },
     {
       "source": "docs/guide/getting-started/installation/conda.md",

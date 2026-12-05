@@ -52,6 +52,8 @@ Let the question determine the simulation effort. Use paired runs for a single p
 
 For these literature studies, follow up by reanalyzing an existing record, retrieving an accessible published dataset, or running a specified simulation. Give the data field or model change, observable and outcome that would change the interpretation. If an unmeasured quantity prevents attribution, state that limit. A simulation can bound its consequences.
 
+For repeated fits, sensitivity runs or ensembles with an available CUDA GPU, use the [CPU/GPU timing guidance](../../references/cpu-gpu-timing.md) to choose a backend before scaling up. Preserve the physical meaning of each box when batching independent cases.
+
 ## Run a self-directed research loop
 
 For a scheduled literature study, plan **three hours of active simulation and analysis** on the selected comparison. Start from the paper and the reproduced baseline. Set your own study goal in the packet. Name the physical question, observable, comparison and evidence that would support a conclusion, including an inconclusive one. For example, “Determine whether changing particle arrival times can account for the delayed count rise while preserving the measured spectrum.” Keep that goal visible as the individual tests change.
@@ -75,11 +77,13 @@ Deliver key findings, linked plots/data, quantitative check results and justifie
 
 ## Build the publication draft from the research loop
 
-Write the packet's `review.md` as the manuscript another aerosol researcher would read. If the packet already has a main analysis, use that manuscript as the publication draft and link to it from `review.md`. Maintain one scientific narrative across revisions.
+Write the publication draft in the researcher's chosen manuscript or report. Use its existing filename, format and venue guidelines. When preparing a study for the Particula collection, write the manuscript in the study packet's `review.md`, or link from that file to the existing manuscript so there is one draft to revise.
 
-Read the cycle results together. Select the claim that changes how a reader would interpret the published result, choose a model, or design a simulation. Show the matched reference and the Particula extension in a figure, quantify the effect and its uncertainty, and bring in the strongest counterexample or competing explanation. Include a negative result when it rules out a tempting explanation or sets a useful bound. Move detailed runs to linked supporting pages and introduce each through the finding it contributes.
+Read the cycle results together. Select the claim that changes how a reader would interpret the published result, choose a model, or design a simulation. Show the matched reference and the Particula extension in a figure or table, quantify the effect and its uncertainty, and bring in the strongest counterexample or competing explanation. Include a negative result when it rules out a tempting explanation or sets a useful bound. Move detailed runs to linked supporting pages and introduce each through the finding it contributes.
 
-Make the value to the reader concrete. For example, if two wall-loss fits reproduce the same dark decay yet predict different growth times, state which forecast remains uncertain and show how to run both fits against another archived record. Close with the conditions under which the conclusion applies and one specific way to build on it. Link the original data, compact plot data and replay instructions. Verify the central figure and claim before handing the draft to the researcher for the publication decision.
+In every results section of the main manuscript and its supporting pages, place a figure or table beside the text for each experiment or comparison explored, including sensitivity tests and inconclusive results. Choose the simplest display that makes the finding clear at a glance. A small plot can show where two predictions diverge, a diagram can show a mechanism, and a compact table can compare a few exact values. Related experiments can share a figure or table when each has a labeled panel, row or column. Label the observable, units and relevant uncertainty. Give the takeaway in a short caption or table title and use the prose to explain why it matters.
+
+Make the value to the reader concrete. For example, if two wall-loss fits reproduce the same dark decay yet predict different growth times, state which forecast remains uncertain and show how to run both fits against another archived record. Close with the conditions under which the conclusion applies and one specific way to build on it. Link the original data, compact plot data and replay instructions. Before handing the draft to the researcher, check each results section for coverage and verify its figures and tables against the saved outputs.
 
 ## Write a literature report
 
@@ -88,11 +92,11 @@ editor checks the summary, conclusion and proposed future work using the
 three reader questions in the drafting and editing roles, the study owner
 applies any repairs and approves the copy against the paper and run evidence.
 
-Give the reader this sequence. Choose the published headings from the science of the particular study.
+For the Particula collection, use the sequence below and choose headings that express the findings. For other venues, adapt the sequence, abstract length and figure placement to the submission format.
 
 1. Pair the table-of-contents (TOC) figure with an unheaded 100–200 word opening directly below the title. Let the figure show the comparison and the prose explain the question, the reference study, the principal result and its implication. Include the decisive numbers and conditions. When a report has no TOC figure, the opening still stands on its own.
 2. Give the paper's background a descriptive heading naming the experiment, phenomenon or question that motivated it. In fewer than 300 words, explain what the authors measured or modeled and how their work motivates the comparison.
-3. Present the repeated comparison before the Particula extension. Label measured series, the authors' model and each Particula case in the figures. Introduce follow-ups with the gap or discrepancy that motivated them. In a large study, keep the main report readable on its own and give each supporting page a physical question, result and replay. Link it where its finding changes the main interpretation.
+3. Present the repeated comparison before the Particula extension. Label measured series, the authors' model and each Particula case in figures and tables. Introduce follow-ups with the gap or discrepancy that motivated them. In a large study, keep the main report readable on its own and give each supporting page a physical question, result and replay. Link it where its finding changes the main interpretation.
 4. Close the scientific narrative under a heading that states the takeaway or calls for a specific next test. Explain what the result lets the reader infer, where that inference is limited and what evidence could change it.
 5. End with reproducibility information and study resources. Collect inputs, run conditions, versions, commands and saved outputs there. A **Study resources** section can serve this purpose on its own or follow **Reproducibility** with the site's generated links. Place footnote definitions at the end and keep reference markers beside the material they credit.
 

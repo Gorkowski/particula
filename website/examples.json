@@ -1135,6 +1135,21 @@
     "plot_inputs": [],
     "full_canvas": true
   },
+  "brownian-kernel-validation": {
+    "title": "Compare Brownian collection distances and replay same-bin sampling",
+    "source": "docs/studies/validation/coagulation/brownian-kernel/brownian_validation.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 60,
+    "inputs": [],
+    "invoke": "report = simulate()\nfig = plot_results(report)\nplt.show()",
+    "data_expression": "report",
+    "replot_invoke": "report = saved_data\nfig = plot_results(report)\nplt.show()",
+    "render_functions": [
+      "plot_results"
+    ],
+    "full_canvas": true
+  },
   "van-der-waals": {
     "title": "How does attraction change a Brownian collision rate?",
     "source": "docs/studies/validation/coagulation/dispersion/van_der_waals.py",
@@ -2281,6 +2296,16 @@
     "plot_inputs": [],
     "full_canvas": true
   },
+  "xiong-coated-salt-chains": {
+    "title": "Does a close C8 prediction recover the change from C7?",
+    "source": "docs/studies/literature/xiong-coated-salt/compare_chains.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 90,
+    "inputs": [
+      "website/public/study-data/xiong-coated-salt/plot-data.zip"
+    ]
+  },
   "bai-limonene-energy": {
     "title": "How much less energy does the modeled summer cloud reflect in a day?",
     "source": "docs/studies/literature/bai-limonene/reflected_energy.py",
@@ -2677,5 +2702,120 @@
       "studies/hyytiala-ice-burst/source/wind_footprint.py",
       "studies/hyytiala-ice-burst/toc.py"
     ]
+  },
+  "arctic-soot-selection": {
+    "title": "Reconstruct the size-selective capture ceiling",
+    "source": "docs/studies/literature/arctic-soot-selection/check_selection.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 90,
+    "inputs": [
+      "website/public/study-data/arctic-soot-selection/study.zip"
+    ]
+  },
+  "angle-glycine-raman-replay": {
+    "title": "Replay the measured Raman changes and carrier-gas switch",
+    "source": "docs/studies/literature/angle-glycine/raman_replay.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 90,
+    "inputs": [
+      "website/public/study-data/angle-glycine/raman-signals.zip"
+    ]
+  },
+  "williams-flats-smoke": {
+    "title": "Compare wildfire smoke before and after heating",
+    "source": "docs/studies/literature/williams-flats-smoke/compare.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 90,
+    "inputs": [
+      "website/public/study-data/williams-flats-smoke/replay.zip"
+    ]
+  },
+  "glendale-terrain": {
+    "title": "How much does ground elevation vary across Glendale?",
+    "source": "docs/studies/examples/glendale_terrain.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 120,
+    "inputs": [
+      "docs/data/glendale-terrain/transect.csv",
+      "docs/data/glendale-terrain/edition.json"
+    ],
+    "invoke": "report = read_transect()\nfigure = plot_results(report)",
+    "full_canvas": true,
+    "data_expression": "report",
+    "replot_invoke": "figure = plot_results(saved_data)",
+    "render_functions": [
+      "plot_results"
+    ],
+    "plot_inputs": []
+  },
+  "experimental-design-coagulation": {
+    "title": "Which particle losses distinguish two collision kernels?",
+    "source": "docs/studies/examples/experimental-design/coagulation.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 600,
+    "inputs": [],
+    "invoke": "report = simulate()\nplot_results(report)",
+    "data_expression": "report",
+    "replot_invoke": "report = saved_data\nplot_results(report)",
+    "render_functions": [
+      "plot_results"
+    ],
+    "full_canvas": true
+  },
+  "experimental-design-activation": {
+    "title": "Can a DMA–CCN scan resolve organic co-condensation?",
+    "source": "docs/studies/examples/experimental-design/activation.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 600,
+    "inputs": [],
+    "invoke": "report = simulate()\nfigure = plot_results(report)",
+    "data_expression": "report",
+    "replot_invoke": "report = saved_data\nfigure = plot_results(report)",
+    "render_functions": [
+      "plot_results"
+    ],
+    "full_canvas": true
+  },
+  "experimental-design-evaporation": {
+    "title": "Can vapor measurements separate slow diffusion from low volatility?",
+    "source": "docs/studies/examples/experimental-design/evaporation.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 600,
+    "inputs": [
+      "studies/liu-terpene/viscosity/radial/radial.py"
+    ],
+    "invoke": "report = simulate()\nfigure = plot_results(report)",
+    "data_expression": "report",
+    "replot_invoke": "report = saved_data\nfigure = plot_results(report)",
+    "render_functions": [
+      "plot_results"
+    ],
+    "full_canvas": true
+  },
+  "experimental-design-chemistry": {
+    "title": "Which particle products return to the gas after a purge?",
+    "source": "docs/studies/examples/experimental-design/chemistry.py",
+    "policy": "cpu",
+    "device": "cpu",
+    "timeout": 600,
+    "inputs": [
+      "studies/experimental_design/chemistry_response.py",
+      "studies/experimental_design/chemistry_scaling.py",
+      "studies/experimental_design/chemistry_scaling.json"
+    ],
+    "invoke": "report = simulate()\nfigure = plot_results(report)",
+    "data_expression": "report",
+    "replot_invoke": "report = saved_data\nfigure = plot_results(report)",
+    "render_functions": [
+      "plot_results"
+    ],
+    "full_canvas": true
   }
 }

@@ -1,8 +1,14 @@
-# Claude Code, Desktop, and Cowork
+---
+description: Install Particula Helper for Claude Code and review the package, project access, and Python requirements for aerosol modeling with Claude Desktop and Cowork.
+---
+
+# Set up Particula Helper for Claude Code, Desktop, and Cowork
+
+<a id="claude-code-desktop-and-cowork"></a>
 
 ## Claude Code
 
-Command syntax verified with Claude Code 2.1.319:
+Add the Particula marketplace, install the plugin, and check that it appears in the list.
 
 ```bash
 claude plugin marketplace add uncscode/particula

@@ -1,7 +1,7 @@
 """Wall loss utilities, strategies, builders, and factory.
 
-Provides rate calculators, strategy classes, and builders for particle wall
-loss in spherical and rectangular chambers. Includes charged wall loss with
+Provides particle wall-loss strategies and builders for neutral spherical,
+rectangular, and upright cylindrical chambers. Includes charged wall loss with
 image-charge enhancement even at zero wall potential, optional electric-field
 drift, and deterministic or particle-resolved helpers.
 """
@@ -19,6 +19,9 @@ from .wall_loss_builders import (
     ChargedWallLossBuilder as ChargedWallLossBuilder,
 )
 from .wall_loss_builders import (
+    CylindricalWallLossBuilder as CylindricalWallLossBuilder,
+)
+from .wall_loss_builders import (
     RectangularWallLossBuilder as RectangularWallLossBuilder,
 )
 from .wall_loss_builders import (
@@ -29,6 +32,9 @@ from .wall_loss_factories import (
 )
 from .wall_loss_strategies import (
     ChargedWallLossStrategy as ChargedWallLossStrategy,
+)
+from .wall_loss_strategies import (
+    CylindricalWallLossStrategy as CylindricalWallLossStrategy,
 )
 from .wall_loss_strategies import (
     RectangularWallLossStrategy as RectangularWallLossStrategy,
@@ -47,9 +53,11 @@ __all__ = [
     "WallLossStrategy",
     "SphericalWallLossStrategy",
     "RectangularWallLossStrategy",
+    "CylindricalWallLossStrategy",
     "ChargedWallLossStrategy",
     "SphericalWallLossBuilder",
     "RectangularWallLossBuilder",
+    "CylindricalWallLossBuilder",
     "ChargedWallLossBuilder",
     "WallLossFactory",
     "get_rectangle_wall_loss_rate",
