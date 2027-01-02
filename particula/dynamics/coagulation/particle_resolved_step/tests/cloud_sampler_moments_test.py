@@ -120,9 +120,14 @@ def _mean_change(box, h, zero_diagonal=False):
     """Integrate projected changes exactly for these even, occupied boxes.
 
     Each pair occurs once in F = n - 1 rounds. Disjoint mergers add, so
-    only marginal probabilities matter. A shared ticket integrates the
-    mean, not the variance. With K in {0, K0}, all thresholds are integer
-    multiples of width. Strict comparison makes each left endpoint valid.
+    a common uniform ticket preserves each marginal and hence the mean.
+    It does not reproduce the variance.
+
+    For K in {0, K0}, predicted thresholds partition the float64 ticket
+    grid into half-open intervals. With strict U < p, increasing U can
+    only remove accepted pairs. Equal counts at the first and last
+    attainable tickets therefore verify a constant accepted set throughout
+    each interval, even if the selected p differs from the certified bound.
     """
     n = box.population.size
     assert n % 2 == 0 and np.all(box.population > 0)
@@ -131,17 +136,28 @@ def _mean_change(box, h, zero_diagonal=False):
     largest = int(box.population.max())
     bound = largest * width
     assert 0 < bound < 1
+    quantum = 2.0**-53  # NumPy uniform float64 tickets are k / 2**53.
+    assert (width / quantum).is_integer()
     initial = _inventory(box)
+
+    def outcome(shift, ticket):
+        proposal = _pass(box, h, _Round(shift, ticket), zero_diagonal)
+        assert proposal.diagnostics.probability_bound == bound
+        delta = _inventory(proposal.particle) - initial
+        assert delta[0] + delta[2] == 0
+        assert delta[1] + delta[3] == -proposal.diagnostics.represented_loss
+        return proposal.diagnostics.accepted, delta
+
     total = np.zeros(4)
     for shift in range(rounds):
         for i in range(largest + 1):
-            ticket = i * width
-            proposal = _pass(box, h, _Round(shift, ticket), zero_diagonal)
-            assert proposal.diagnostics.probability_bound == bound
-            delta = _inventory(proposal.particle) - initial
-            assert delta[0] + delta[2] == 0
-            assert delta[1] + delta[3] == -proposal.diagnostics.represented_loss
-            total += delta * (width if i < largest else 1 - bound)
+            start = i * width
+            stop = (i + 1) * width if i < largest else 1.0
+            accepted, delta = outcome(shift, start)
+            last_accepted, last_delta = outcome(shift, stop - quantum)
+            assert last_accepted == accepted
+            npt.assert_array_equal(last_delta, delta)
+            total += delta * (stop - start)
     return total / rounds
 
 
