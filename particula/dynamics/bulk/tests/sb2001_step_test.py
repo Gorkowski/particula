@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from particula import citations
+from particula.dynamics.bulk import sb2001_step
 from particula.dynamics.bulk.sb2001_step import advance_sb2001_collection
 from particula.dynamics.sb2001 import THRESHOLD_MASS, collection_rates
 from particula.particles.cloud_moments import project_cloud_moments
@@ -157,6 +158,16 @@ def test_donor_bounds():
     _check_budget(_MIXED, mixed)
 
 
+def test_gross_rain_number_bound():
+    """Conversion births cannot offset the initial rain donor constraint."""
+    state = dict(qc=1e-4, nc=2e7, qr=1e-3, nr=1e3, dry_air_density=1, nu=0)
+    # From (A.8), half of Nr divided by the gross loss rho k_r qr Nr.
+    bound = 0.5 / (1 * 5.78 * 1e-3)
+    result = advance_sb2001_collection(**state, time_step=100, max_substep=100)
+    assert result[4:] == (2, 1, pytest.approx(bound, rel=2e-15, abs=0))
+    _check_budget(state, result)
+
+
 def test_cloud_water_limits_first():
     """Cloud mass can bind before either number donor."""
     state = {**_MIXED, "nc": 3e7, "nu": 0}
@@ -273,6 +284,54 @@ def test_explicit_cap_and_binary_remainder():
     assert result[4:] == (4, 0, 0.3)
 
 
+def test_tiny_remainder_with_decreasing_total():
+    """Keep the last update even when its rounded count sum ticks up."""
+    state = dict(
+        qc=0.0025841117131847756,
+        nc=85605426.88720168,
+        qr=0,
+        nr=0,
+        dry_air_density=1,
+        nu=0,
+    )
+    result = advance_sb2001_collection(**state, time_step=60, max_substep=0.3)
+    assert result[4:] == (201, 0, 0.3)
+    _check_budget(state, result)
+    assert result.nc + result.nr < state["nc"]
+    # Independent 60-digit cgs Euler on the binary64 inputs, including
+    # the 60 - 200 * Decimal(0.3) remainder of 2.220446049250313e-15 s.
+    np.testing.assert_allclose(
+        result[:4],
+        [
+            0.0023584695567025497,
+            76722426.82427122,
+            0.0002256421564822259,
+            656656.57798516,
+        ],
+        rtol=3e-15,
+        atol=0,
+    )
+
+
+def test_reject_local_number_source(monkeypatch):
+    """An earlier loss cannot hide a later increase in the accumulator."""
+    original = sb2001_step._increments
+
+    def inject_source(rates, qc, nc, nr, requested):
+        h, transfer, loss, gain = original(rates, qc, nc, nr, requested)
+        if nc < _MIXED["nc"]:
+            gain = loss + 1
+        return h, transfer, loss, gain
+
+    monkeypatch.setattr(sb2001_step, "_increments", inject_source)
+    with (
+        citations.collect() as run,
+        pytest.raises(FloatingPointError, match="Substep total number"),
+    ):
+        advance_sb2001_collection(**_MIXED, time_step=2, max_substep=1)
+    assert not run.cite().snapshots()
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -338,6 +397,7 @@ def test_four_predecessors():
         ({"max_substeps": 1}, RuntimeError, "exhausted"),
         ({"time_step": 1e30}, FloatingPointError, "advance time"),
         ({"time_step": 1e-310}, FloatingPointError, "underflow"),
+        ({**_MIXED, "time_step": 1e-310}, FloatingPointError, "underflow"),
         (
             {"qr": 1e-16, "nr": math.ulp(1e8) / 2, "time_step": 1e-13},
             FloatingPointError,

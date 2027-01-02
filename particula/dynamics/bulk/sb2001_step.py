@@ -80,7 +80,9 @@ def advance_sb2001_collection(
     errors or move a valid trajectory outside the closure domain. Check
     actual step sizes and refine max_substep at fixed duration.
     Apply the scalar closure's mean-mass and rate checks at every boundary,
-    including the endpoint and zero time. See the method table in
+    including the endpoint and zero time. Require nonincreasing total
+    number in the exact accumulators at every update and in the rounded
+    output relative to the input. See the method table in
     scripts/citation_coverage/sb2001.md for calibration and rounding limits.
 
     Args:
@@ -101,7 +103,7 @@ def advance_sb2001_collection(
     Raises:
         ValueError: Invalid inputs or any state outside the scalar domain.
         FloatingPointError: Arithmetic range error, stalled clock or
-            increasing total number after rounding.
+            increased total number in an update or the returned state.
         RuntimeError: The substep budget would be exceeded.
     """
     duration = float(_scalar(time_step))
@@ -112,6 +114,7 @@ def advance_sb2001_collection(
         raise ValueError("max_substeps must be a positive integer")
 
     qc, nc, qr, nr = (float(_scalar(v)) for v in (qc, nc, qr, nr))
+    initial_number = nc + nr
     # Sum binary64 increments exactly within this call. Independently
     # rounding running totals can push threshold rain out of admission.
     cloud, drops, rain, falling = map(Fraction, (qc, nc, qr, nr))
@@ -135,15 +138,14 @@ def advance_sb2001_collection(
             h, transfer, loss, gain = _increments(rates, qc, nc, nr, requested)
             if seconds - h == seconds:
                 raise FloatingPointError("SB2001 substep cannot advance time")
+            if gain > loss:
+                raise FloatingPointError("Substep total number increased")
 
             cloud -= transfer
             rain += transfer
             drops -= loss
             falling += gain
-            previous = nc + nr
             qc, nc, qr, nr = map(float, (cloud, drops, rain, falling))
-            if nc + nr > previous:
-                raise FloatingPointError("Rounded total number increased")
             steps += 1
             limited += h < requested
             largest = max(largest, h)
@@ -151,6 +153,10 @@ def advance_sb2001_collection(
                 break
             remaining -= Fraction(h)
 
+        # Rounding each count can reverse the sign of a tiny substep.
+        # Compare the visible sums only across the full requested interval.
+        if nc + nr > initial_number:
+            raise FloatingPointError("Rounded total number increased")
         # Endpoint validation must not credit newly available processes.
         with suppress():
             collection_rates(

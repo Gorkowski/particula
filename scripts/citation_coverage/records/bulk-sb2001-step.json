@@ -36,7 +36,7 @@
       ],
       "calls": {
         "CollectionStep": {"status": "reviewed", "reason": "Publish the complete result."},
-        "FloatingPointError": {"status": "reviewed", "reason": "Reject a stalled clock or increasing number."},
+        "FloatingPointError": {"status": "reviewed", "reason": "Reject a stalled clock, increased accumulated number in any update or increased rounded number across the call."},
         "Fraction": {"status": "reviewed", "reason": "Track remaining time."},
         "RuntimeError": {"status": "reviewed", "reason": "Enforce the work limit."},
         "ValueError": {"status": "reviewed", "reason": "Reject invalid controls."},
