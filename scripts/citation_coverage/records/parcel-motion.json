@@ -545,7 +545,8 @@
         "diagonal.add": {"status": "reviewed", "reason": "Apply timing checks along connected approaches."},
         "diagonal.update": {"status": "reviewed", "reason": "Time rivals for a side receiver reachable with this settling speed."},
         "parents.pop": {"status": "reviewed", "reason": "Trace predecessors once per cell and settling speed, stopping at the start of the flight or a visited link."},
-        "downstream.setdefault": {"status": "reviewed", "reason": "Keep the directed approach from a starting or intermediate cell, including a bridge to another seam."}
+        "downstream.setdefault": {"status": "reviewed", "reason": "Keep the directed approach from a starting or intermediate cell, including a bridge to another seam."},
+        "residents.add": {"status": "reviewed", "reason": "Keep occupancy checks at intermediate destinations even for residents with a different settling speed."}
       }
     },
     "_activate_approaches": {
@@ -689,19 +690,28 @@
         "faces.items": {"status": "reviewed", "reason": "Include transverse openings approached after another axis retains."}
       }
     },
+    "_within_contact_window": {
+      "decisions": [
+        {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Use the same local grouping rule for a proposed turn and an actual boundary crossing."}
+      ],
+      "calls": {
+        "_float64_instant": {"status": "reviewed", "reason": "Compare local flight durations at the supported binary64 precision."},
+        "math.ulp": {"status": "reviewed", "reason": "Measure the existing local contact allowance at the duration scale."},
+        "max": {"status": "reviewed", "reason": "Apply the one second floor to the spacing scale."}
+      }
+    },
     "_grouped_contact": {
       "decisions": [
         {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Check time and coordinate resolution for ordinary near ties."}
       ],
       "calls": {
-        "_float64_instant": {"status": "reviewed", "reason": "Measure spacing at the duration of the flight."},
         "_on_patch": {"status": "reviewed", "reason": "Test a tracked impact against the shared patches."},
         "_transfer_position": {"status": "reviewed", "reason": "Project a tracked contact from its flight origin."},
         "int": {"status": "reviewed", "reason": "Select the candidate face from the velocity direction."},
         "_recovered_coordinate": {"status": "reviewed", "reason": "Check whether the position rounds onto the face."},
         "float": {"status": "reviewed", "reason": "Compare positions at checkpoint precision."},
-        "math.ulp": {"status": "reviewed", "reason": "Apply the local float64 timing allowance."},
-        "max": {"status": "reviewed", "reason": "Bound elapsed travel and apply the ordinary one-second scale floor."}
+        "max": {"status": "reviewed", "reason": "Bound elapsed travel and apply the ordinary one-second scale floor."},
+        "_within_contact_window": {"status": "reviewed", "reason": "Check local eligibility before testing a rounded coordinate."}
       }
     },
     "_on_patch": {
@@ -1109,7 +1119,9 @@
         "_transfer_position": {"status": "reviewed", "reason": "Recover the private landing point before computing the receiving flight."},
         "_turn_targets": {"status": "reviewed", "reason": "Project possible slot competition using the actual receiving wind and remaining time."},
         "_pending_releases": {"status": "reviewed", "reason": "Identify transfers and outlets hidden behind earlier contacts."},
-        "min": {"status": "reviewed", "reason": "Keep the earliest unresolved contact of the continuing flight."}
+        "min": {"status": "reviewed", "reason": "Keep the earliest unresolved contact of the continuing flight."},
+        "batches.setdefault": {"status": "reviewed", "reason": "Collect admitted contacts by particle."},
+        "batches.setdefault(i, set()).add": {"status": "reviewed", "reason": "Retain the axes that already qualified in this batch."}
       }
     },
     "_turn_targets": {
@@ -1126,24 +1138,36 @@
         "held.append": {"status": "reviewed", "reason": "Keep walls whose openings can still be reached."}
       }
     },
+    "_turn_contacts": {
+      "decisions": [
+        {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Order proposed face hits using the existing batch and tie policy."}
+      ],
+      "calls": {
+        "int": {"status": "reviewed", "reason": "Select the lower or upper boundary index."},
+        "_moving_faces": {"status": "reviewed", "reason": "Identify moving axes in the receiving wind."},
+        "_moving_faces(cell, relative).items": {"status": "reviewed", "reason": "Pair each axis with the matching boundary."},
+        "sorted": {"status": "reviewed", "reason": "Use axis priority within the admitted batch and time order thereafter."},
+        "_face_time": {"status": "reviewed", "reason": "Locate each contact on its original flight."},
+        "contacts.append": {"status": "reviewed", "reason": "Keep hits within the remaining interval."},
+        "min": {"status": "reviewed", "reason": "Anchor a projected batch at its earliest hit."},
+        "_within_contact_window": {"status": "reviewed", "reason": "Use local flight times to order a projected landing."}
+      }
+    },
     "_next_turn": {
       "decisions": [
         {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Use the current flight and face rules to locate an intervening contact without committing a transfer."}
       ],
       "calls": {
-        "_moving_faces": {"status": "reviewed", "reason": "Consider the directed faces approached by this wind."},
         "int": {"status": "reviewed", "reason": "Select the face in the direction of travel."},
-        "_face_time": {"status": "reviewed", "reason": "Time the projected hit from the private landing point."},
-        "contacts.append": {"status": "reviewed", "reason": "Keep only contacts inside the remaining flight."},
-        "sorted": {"status": "reviewed", "reason": "Visit hits in arrival order and break exact ties by axis."},
         "_face_rule": {"status": "reviewed", "reason": "Distinguish a retained normal from a change of cell or an outlet."},
-        "_moving_faces(cell, relative).items": {"status": "reviewed", "reason": "Pair each moving axis with its directed face."},
         "_turn_point": {"status": "reviewed", "reason": "Include completed wraps of transverse components before choosing a patch."},
         "Fraction": {"status": "reviewed", "reason": "Measure the exact period between returns to the same face."},
         "walls.append": {"status": "reviewed", "reason": "Include both projected contacts and walls already held at the wrap."},
         "_turn_opening": {"status": "reviewed", "reason": "Compare the first later shared opening with the earliest ordinary transfer."},
         "min": {"status": "reviewed", "reason": "Allow a held wall to reach an opening when an earlier wrap resets the flight origins."},
-        "wraps.values": {"status": "reviewed", "reason": "Check the first returns of transverse periodic axes."}
+        "_turn_contacts": {"status": "reviewed", "reason": "Resolve competing contacts in the admitted order."},
+        "max": {"status": "reviewed", "reason": "Prevent a grouped hit from preceding the wrap that reset its flight."},
+        "list": {"status": "reviewed", "reason": "Copy previously held contacts before processing new hits."}
       }
     },
     "_turn_opening": {
@@ -1377,7 +1401,17 @@
         "any": {"status": "reviewed", "reason": "Detect whether an exchange needs exact ordering."},
         "changes.update": {"status": "reviewed", "reason": "Include departures from every participating cell."},
         "starts.update": {"status": "reviewed", "reason": "Retain the first instant for upstream checks across axes."},
-        "dict.fromkeys": {"status": "reviewed", "reason": "Assign the same anchor to every connected participant."}
+        "dict.fromkeys": {"status": "reviewed", "reason": "Assign the same anchor to every connected participant."},
+        "_landing_cutoff": {"status": "reviewed", "reason": "Preserve other eligible contacts when an earlier landing blocks the selected axis."}
+      }
+    },
+    "_landing_cutoff": {
+      "decisions": [
+        {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Apply the existing exchange window and axis order to competing landings."}
+      ],
+      "calls": {
+        "range": {"status": "reviewed", "reason": "Visit the three spatial axes."},
+        "min": {"status": "reviewed", "reason": "Keep the earliest alternative requiring a new batch."}
       }
     },
     "_waiting_entries": {

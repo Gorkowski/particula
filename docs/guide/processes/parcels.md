@@ -797,6 +797,11 @@ needs another slot. Two simultaneous z transfers can exchange
 the slot. The first arrival determines when to reconsider later
 approaches to this cell. Each particle keeps its own departure time
 when the solver checks the slot it leaves behind.
+If an x entry has to wait for the first landing, a y transfer
+due by that landing can still go ahead. A slightly later y transfer
+can precede a z landing only within the original exchange window.
+An additional particle waiting for the vacated slot does not extend
+that window.
 
 A resident can free a slot along a different axis even when its
 velocity toward the periodic face is zero. For example, an exit
@@ -818,7 +823,9 @@ if a parcel arrives at +0.5 s and leaves at +0.5625 s, a competitor
 at +0.625 s can use the same slot. A resident leaving at +0.5625 s
 cannot free that slot for the arrival at +0.5 s. An active transfer
 from a side cell also depends on its destination's release, even
-before the incoming parcel turns.
+before the incoming parcel turns. A heavier particle can hover
+in an intermediate cell while the incoming particle rises in the
+same wind. It still occupies its slot until it leaves.
 
 The path continues in the same direction through shared faces
 after a wrap, even if the landing cell is empty. The next occupied
@@ -845,6 +852,10 @@ an earlier contact or a saved checkpoint also remains active.
 If a grouped x retain comes first in axis order, the y wrap
 can expose a narrow strip immediately, even when the unrounded
 x contact time is slightly later than the wrap.
+The same axis order applies when planning a turn through that cell.
+For example, if x and y both retain before a z wrap, the return
+can expose a strip on the y wall. If a z outlet comes first and
+the other hits fall outside its group, the particle exits there.
 For example, a particle can stay on the y wall, wrap in x at
 +0.25 s and slide into a shared strip at +0.375 s. A resident
 due to deposit at +0.5625 s still occupies the destination then.
