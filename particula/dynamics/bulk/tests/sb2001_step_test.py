@@ -48,7 +48,7 @@ def test_dry_air_units(density, transfer, cloud_loss, rain_gain):
     np.testing.assert_allclose(
         np.sum(rates, axis=0), expected, rtol=3e-15, atol=0
     )
-    result = advance_sb2001_collection(**state, time_step=32)
+    result = advance_sb2001_collection(**state, time_step=32, max_substep=32)
     assert result[4:] == (1, 0, 32)
     np.testing.assert_allclose(
         result[:4], [8e-4, 1e8, 2e-4, 2e4] + 32 * expected, rtol=3e-15, atol=0
@@ -81,6 +81,40 @@ def test_mixed_refinement():
     assert np.all(errors[-1] < _MIXED_ATOL)
 
 
+def test_cloud_only_hour():
+    """One hour can miss most rain even when no donor limit binds."""
+    # DOP853 in cgs as above, starting at zero rain, rtol=1e-13,
+    # atol=1e-28. Caps of 8 and 1 s agree within 4e-18 kg/kg.
+    reference = 5.50450489893722e-4
+    errors = []
+    for h in (3600, 2, 1, 0.5):
+        result = advance_sb2001_collection(
+            **_CLOUD, time_step=3600, max_substep=h
+        )
+        assert result[4:] == (3600 / h, 0, h)
+        _check_budget(_CLOUD, result)
+        if h == 3600:
+            # Only the initial rain-free conversion contributes.
+            assert result.qr == pytest.approx(
+                3600 * 1.102846153846154e-10, rel=2e-15, abs=0
+            )
+        errors.append(abs(result.qr - reference))
+    assert errors[0] > 0.999 * reference
+    assert 1.95 < errors[1] / errors[2] < 2.05
+    assert 1.95 < errors[2] / errors[3] < 2.05
+    assert errors[3] < 4e-7  # kg/kg dry air
+
+
+def test_coarse_domain_exit():
+    """A large Euler jump can fail even when smaller updates complete."""
+    state = dict(qc=1e-3, nc=4e7, qr=0, nr=0, dry_air_density=1, nu=0)
+    with pytest.raises(ValueError, match="Conversion exceeds"):
+        advance_sb2001_collection(**state, time_step=3600, max_substep=3600)
+    result = advance_sb2001_collection(**state, time_step=3600, max_substep=60)
+    assert result[4:] == (60, 0, 60)
+    _check_budget(state, result)
+
+
 def test_rain_decay():
     """Rain water stays fixed and Eq. (A.8) gives exponential decay."""
     a = 5.78 * 1.25 * 0.001
@@ -105,13 +139,15 @@ def test_rain_decay():
 def test_donor_bounds():
     """Resolve rain number and combined cloud losses before they overdraw."""
     a = 5.78 * 1.25 * 0.001
-    rain = advance_sb2001_collection(**_RAIN, time_step=160)
+    rain = advance_sb2001_collection(**_RAIN, time_step=160, max_substep=160)
     assert rain[4:] == (3, 2, pytest.approx(0.5 / a, rel=2e-15, abs=0))
     assert rain.nr == pytest.approx(
         2e4 / 4 * (1 - (160 * a - 1)), rel=2e-15, abs=0
     )
     _check_budget(_RAIN, rain)
-    mixed = advance_sb2001_collection(**_MIXED, time_step=1000)
+    mixed = advance_sb2001_collection(
+        **_MIXED, time_step=1000, max_substep=1000
+    )
     # At t=0 the combined Nc sink binds before either other donor.
     assert mixed.largest_substep == pytest.approx(
         5e7 / 154391.9862905214, rel=2e-15, abs=0
@@ -121,9 +157,21 @@ def test_donor_bounds():
     _check_budget(_MIXED, mixed)
 
 
+def test_cloud_water_limits_first():
+    """Cloud mass can bind before either number donor."""
+    state = {**_MIXED, "nc": 3e7, "nu": 0}
+    # 50-digit cgs evaluation of (A.1)–(A.4), converted to kg/kg/s.
+    # The cloud and rain number bounds are 258.52 and 346.02 s.
+    transfer = 7.71645726124413e-7 + 1.1445118903241705e-6
+    bound = 0.5 * 8e-4 / transfer
+    result = advance_sb2001_collection(**state, time_step=250, max_substep=250)
+    assert result[4:] == (2, 1, pytest.approx(bound, rel=2e-15, abs=0))
+    _check_budget(state, result)
+
+
 def test_first_rain_and_trace_seed():
     """Preserve a first increment and a seed smaller than a cloud spacing."""
-    first = advance_sb2001_collection(**_CLOUD, time_step=1)
+    first = advance_sb2001_collection(**_CLOUD, time_step=1, max_substep=1)
     # Zero rain. Combined sink C = 1.25 * 9.44e9 * 0.0006² * 1.5.
     water = 6372 * 2.5 * (6e-12) ** 2 / (20 * 2.6e-10)
     np.testing.assert_allclose(
@@ -134,7 +182,7 @@ def test_first_rain_and_trace_seed():
     )
     assert first.qr == math.nextafter(THRESHOLD_MASS * first.nr, 0)
     seed = dict(qc=0.001, nc=1e8, qr=1e-24, nr=1e-15, dry_air_density=1, nu=0)
-    tiny = advance_sb2001_collection(**seed, time_step=1e-16)
+    tiny = advance_sb2001_collection(**seed, time_step=1e-16, max_substep=1e-16)
     np.testing.assert_allclose(
         tiny[:4],
         [0.001, 1e8, 1.1452307692312265e-24, 1.558579881658564e-15],
@@ -206,10 +254,23 @@ def test_from_projected_threshold():
 def test_no_update(state, seconds):
     """Empty or zero-time calls validate without evidence or updates."""
     with citations.collect() as run:
-        result = advance_sb2001_collection(**state, time_step=seconds)
+        result = advance_sb2001_collection(
+            **state, time_step=seconds, max_substep=1
+        )
     assert result[:4] == (state["qc"], state["nc"], state["qr"], state["nr"])
     assert result[4:] == (0, 0, 0)
     assert not run.cite().snapshots()
+
+
+def test_explicit_cap_and_binary_remainder():
+    """Require a cap and count the positive remainder after three steps."""
+    with pytest.raises(TypeError, match="max_substep"):
+        advance_sb2001_collection(**_CLOUD, time_step=1)
+    args = {**_CLOUD, "time_step": 0.9, "max_substep": np.float64(0.3)}
+    with pytest.raises(RuntimeError, match="exhausted"):
+        advance_sb2001_collection(**args, max_substeps=3)
+    result = advance_sb2001_collection(**args, max_substeps=4)
+    assert result[4:] == (4, 0, 0.3)
 
 
 @pytest.mark.parametrize(
@@ -218,7 +279,12 @@ def test_no_update(state, seconds):
         {"time_step": -1},
         {"time_step": np.inf},
         {"time_step": True},
+        {"max_substep": None},
+        {"max_substep": False},
+        {"max_substep": np.array(1.0)},
+        {"max_substep": -1},
         {"max_substep": 0},
+        {"max_substep": np.inf},
         {"max_substep": np.nan},
         {"max_substeps": 0},
         {"max_substeps": True},
@@ -234,7 +300,9 @@ def test_no_update(state, seconds):
 def test_admission(changes):
     """Preserve the scalar contract including on validation-only paths."""
     with pytest.raises(ValueError):
-        advance_sb2001_collection(**{**_MIXED, "time_step": 0, **changes})
+        advance_sb2001_collection(
+            **{**_MIXED, "time_step": 0, "max_substep": 1, **changes}
+        )
 
 
 def test_four_predecessors():
@@ -244,16 +312,21 @@ def test_four_predecessors():
         "nr": 1.0,
         "qr": math.nextafter(THRESHOLD_MASS, 0, steps=4),
     }
-    assert advance_sb2001_collection(**seed, time_step=0).qr == seed["qr"]
+    assert (
+        advance_sb2001_collection(**seed, time_step=0, max_substep=1).qr
+        == seed["qr"]
+    )
     with citations.collect() as run:
         with pytest.raises(ValueError, match="Rain mean"):
             advance_sb2001_collection(
-                **{**seed, "qr": math.nextafter(seed["qr"], 0)}, time_step=0
+                **{**seed, "qr": math.nextafter(seed["qr"], 0)},
+                time_step=0,
+                max_substep=1,
             )
         # This seed already has a deficit. Independent rounding of the
         # updated components gives a fifth predecessor at the endpoint.
         with pytest.raises(ValueError, match="Rain mean"):
-            advance_sb2001_collection(**seed, time_step=1e-9)
+            advance_sb2001_collection(**seed, time_step=1e-9, max_substep=1e-9)
     assert not run.cite().snapshots()
 
 

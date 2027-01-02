@@ -69,14 +69,16 @@ def advance_sb2001_collection(
     dry_air_density: float,
     nu: float,
     time_step: float,
-    max_substep: float | None = None,
+    max_substep: float,
     max_substeps: int = 10_000,
 ) -> CollectionStep:
     """Advance a fixed box without modifying any inputs.
 
     Each Euler update uses the initial rates of that substep. Limit each
     gross donor loss to half the available amount to retain positive pairs.
-    This ensures donor availability only. Refine max_substep for accuracy.
+    This protects donor availability only. A coarse step can give large
+    errors or move a valid trajectory outside the closure domain. Check
+    actual step sizes and refine max_substep at fixed duration.
     Apply the scalar closure's mean-mass and rate checks at every boundary,
     including the endpoint and zero time. See the method table in
     scripts/citation_coverage/sb2001.md for calibration and rounding limits.
@@ -89,7 +91,7 @@ def advance_sb2001_collection(
         dry_air_density: Fixed positive dry air density [kg/m³].
         nu: Fixed cloud mass gamma exponent in [0, 3].
         time_step: Finite nonnegative duration [s].
-        max_substep: Positive finite ceiling [s], by default the duration.
+        max_substep: Required positive finite ceiling [s], even at zero time.
         max_substeps: Positive integer work limit for this call.
 
     Returns:
@@ -103,8 +105,8 @@ def advance_sb2001_collection(
         RuntimeError: The substep budget would be exceeded.
     """
     duration = float(_scalar(time_step))
-    limit = duration if max_substep is None else float(_scalar(max_substep))
-    if max_substep is not None and not limit:
+    limit = float(_scalar(max_substep))
+    if not limit:
         raise ValueError("max_substep must be positive")
     if type(max_substeps) is not int or max_substeps < 1:
         raise ValueError("max_substeps must be a positive integer")
