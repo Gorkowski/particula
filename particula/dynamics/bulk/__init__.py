@@ -1,1 +1,1 @@
-"""Standalone bulk microphysics calculations for independent boxes."""
+"""Bulk microphysics calculations for independent boxes."""

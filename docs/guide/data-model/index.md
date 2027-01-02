@@ -91,11 +91,13 @@ of dry air. Multiply `particles.values["mass", "cloud"]` by
 shape `(B,)`. A missing number field in Kessler means the count is unknown.
 In SB2001, zero mass requires zero drops and vice versa for each category.
 
-The `bulk_moment` tag identifies this container. Only direct CPU hooks
-that explicitly accept its layout can advance it. A process substep
-publishes all boxes together. An error leaves earlier successful substeps
-in place. No bulk physics, simulation owner, recording, restart or prepared
-device execution is available through this interface.
+The `bulk_moment` tag identifies this container. On the development branch,
+[Kessler collection](../processes/index.md#transfer-cloud-water-to-rain-in-a-closed-box)
+advances the mass-only layout on the NumPy CPU, directly or as the sole
+process in a sequence. A process substep publishes all boxes together.
+An error leaves earlier successful substeps in place. SB2001 provides
+storage only. Bulk simulation owners, recording, restart and prepared
+device execution remain unavailable.
 
 ### CPU particle population interpretation
 
@@ -139,8 +141,8 @@ from particula.particles import ParticleData
 
 ## Native data contract
 
-Native `Aerosol` holds `ParticleData`, `GasData` and `EnvironmentData` by
-identity. Scientific strategies own their physics and validate single-box inputs.
+Native `Aerosol` holds the particle, gas and environment containers by
+identity. For `ParticleData`, process strategies validate single-box inputs.
 CPU runnables stage and iterate every box through these strategies, publishing
 each process substep only after all boxes succeed. Incomplete CPU material scratch storage may omit a tag,
 but it is not an executable or transferable population.

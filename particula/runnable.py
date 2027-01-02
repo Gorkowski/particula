@@ -37,7 +37,7 @@ else:
 
 from particula import _cpu_batch
 from particula._citation_guard import observed_step, seen_marks, unqualified
-from particula.aerosol import Aerosol
+from particula.aerosol import Aerosol, _ParticleT
 from particula.particles.bulk_particle_data import BulkLayout, BulkParticleData
 from particula.particles.statistical_particle_data import (
     StatisticalParticleBox,
@@ -162,7 +162,7 @@ class RunnableABC:
     # Direct bulk hooks must opt into one exact storage layout.
     _bulk_layout: BulkLayout | None = None
 
-    def rate(self, aerosol: Aerosol) -> Any:
+    def rate(self, aerosol: Aerosol[Any]) -> Any:
         """Evaluate detached box hooks and retain a leading box axis.
 
         A bulk hook returns an ordered mapping of scalar tendencies per
@@ -178,13 +178,13 @@ class RunnableABC:
     @observed_step
     def execute(  # noqa: C901
         self,
-        aerosol: Aerosol,
+        aerosol: Aerosol[_ParticleT],
         time_step: float,
         sub_steps: int = 1,
         *,
         context=None,
         time: float = 0.0,
-    ) -> Aerosol:
+    ) -> Aerosol[_ParticleT]:
         """Advance every box, committing atomically after each process substep.
 
         Contexts own independent logical-box random streams. Completed substeps
@@ -316,6 +316,7 @@ class RunnableABC:
         from particula.execution.prepared import prepare_simulation
 
         _cpu_batch.require_layout(aerosol)
+        _require_preparable((self,))
         return prepare_simulation(
             (self,),
             aerosol,
@@ -364,6 +365,7 @@ class RunnableABC:
         from particula.execution import Backend
         from particula.execution.prepared_checkpoint import resume_simulation
 
+        _require_preparable((self,))
         return resume_simulation(
             (self,),
             checkpoint,
@@ -373,7 +375,9 @@ class RunnableABC:
             retry_subcycling=retry_subcycling,
         )
 
-    def __or__(self, other: "RunnableABC") -> "RunnableSequence":
+    def __or__(
+        self, other: "RunnableABC | RunnableSequence"
+    ) -> "RunnableSequence":
         """Chain this Runnable with another using the '|' operator.
 
         This method enables an easy way to sequence processes, so they
@@ -424,6 +428,19 @@ def _preflight_bulk_sequence(processes, aerosol, context):
             _preflight_batch(process, aerosol, context)
         elif getattr(process, "_bulk_layout", None) is not None:
             raise ValueError("bulk process requires bulk_moment storage")
+
+    if bulk:
+        from particula.dynamics.bulk.process import _validate_collection_order
+
+        _validate_collection_order(processes)
+
+
+def _require_preparable(processes):
+    """Exclude direct-only bulk hooks before device or checkpoint access."""
+    if any(getattr(p, "_bulk_layout", None) is not None for p in processes):
+        raise NotImplementedError(
+            "bulk_moment processes support only direct NumPy CPU execution"
+        )
 
 
 def _accepts_end_time(process):
@@ -751,9 +768,9 @@ class RunnableSequence:
 
         Sets up an empty list to hold the sequence of Runnable processes.
         """
-        self.processes: list[RunnableABC] = []
+        self.processes: list[RunnableABC | RunnableSequence] = []
 
-    def add_process(self, process: RunnableABC) -> None:
+    def add_process(self, process: "RunnableABC | RunnableSequence") -> None:
         """Add a Runnable to the sequence.
 
         Args:
@@ -778,13 +795,13 @@ class RunnableSequence:
     @unqualified
     def execute(
         self,
-        aerosol: Aerosol,
+        aerosol: Aerosol[_ParticleT],
         time_step: float,
         sub_steps: int = 1,
         *,
         context=None,
         time: float = 0.0,
-    ) -> Aerosol:
+    ) -> Aerosol[_ParticleT]:
         """Execute all processes in the sequence on the given Aerosol.
 
         Each Runnable in the sequence modifies the Aerosol and passes
@@ -943,8 +960,10 @@ class RunnableSequence:
         from particula.execution.prepared import prepare_simulation
 
         _cpu_batch.require_layout(aerosol)
+        processes = tuple(self._leaf_processes())
+        _require_preparable(processes)
         return prepare_simulation(
-            tuple(self._leaf_processes()),
+            processes,
             aerosol,
             backend=Backend.WARP if backend is None else backend,
             device=device,
@@ -991,8 +1010,10 @@ class RunnableSequence:
         from particula.execution import Backend
         from particula.execution.prepared_checkpoint import resume_simulation
 
+        processes = tuple(self._leaf_processes())
+        _require_preparable(processes)
         return resume_simulation(
-            tuple(self._leaf_processes()),
+            processes,
             checkpoint,
             backend=Backend.WARP if backend is None else backend,
             device=device,
@@ -1000,7 +1021,9 @@ class RunnableSequence:
             retry_subcycling=retry_subcycling,
         )
 
-    def __or__(self, process: RunnableABC) -> "RunnableSequence":
+    def __or__(
+        self, process: "RunnableABC | RunnableSequence"
+    ) -> "RunnableSequence":
         """Chain another Runnable into this sequence using the '|' operator.
 
         Args:

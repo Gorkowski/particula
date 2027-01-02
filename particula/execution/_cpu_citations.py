@@ -30,6 +30,7 @@ from particula.dynamics import (
     MassCondensation,
     TurbulentShearCoagulationStrategy,
 )
+from particula.dynamics.bulk import process as bulk
 from particula.dynamics.chemistry import binding as gas_binding
 from particula.dynamics.chemistry import process as gas_process
 from particula.dynamics.chemistry._citations import GasScope
@@ -349,11 +350,64 @@ def run_charged_system(func, radius, mass, charge, temperature, pressure, mode):
     return result
 
 
+class _BulkScope(_collection._Boundary):
+    """Keep only the selected Kessler law, excluding incidental calls."""
+
+    uses: frozenset[str] = frozenset()
+
+    def __init__(self, method):
+        super().__init__()
+        self.method = method
+
+    def __enter__(self):
+        self._enter()
+
+    def _commit(self, frame):
+        self.uses = frame.uses.intersection((self.method,))
+
+
+def _bulk_step_scope(process):
+    if (
+        _unchanged_hooks(process, bulk._STEP_HOOKS)
+        and bulk.KesslerStrategy.transfer is bulk._STRATEGY_TRANSFER
+    ):
+        if process.strategy.integration == "wrf461":
+            return _BulkScope("bulk.kessler.wrf461")
+        return _BulkScope("bulk.kessler.continuous")
+    return None
+
+
+def _run_bulk_rate_query(func, process, aerosol):
+    """Mask setup and commit box observations only after stacking succeeds."""
+    observed = set()
+
+    def bulk_box(worker, state):
+        if (
+            type(worker) is not bulk.BulkMicrophysics
+            or not _unchanged_hooks(worker, bulk._RATE_HOOKS)
+            or bulk.KesslerStrategy.rate is not bulk._STRATEGY_RATE
+        ):
+            return worker._rate_box(state)
+        scope = _BulkScope("bulk.kessler.continuous")
+        with scope:
+            rates = worker._rate_box(state)
+        observed.update(scope.uses)
+        return rates
+
+    with _collection.suppress():
+        result = func(process, aerosol, bulk_box)
+    for use in observed:
+        _collection.mark(use)
+    return result
+
+
 def run_rate_query(func, process, aerosol):
     """Admit actual helper returns only after the whole query succeeds."""
     parent = _collection._current()
     if parent is None:
         return call_unobserved(func, process, aerosol)
+    if type(process) is bulk.BulkMicrophysics:
+        return _run_bulk_rate_query(func, process, aerosol)
     with _collection.suppress():
         mode = (
             _stored(process, "algorithm_mode")
@@ -1346,7 +1400,9 @@ def run_step(func, args, kwargs):
     obj = args[0] if args else kwargs.get("self")
     with _collection.suppress():
         scope = None
-        if type(obj) is GasChemistry:
+        if type(obj) is bulk.BulkMicrophysics:
+            scope = _bulk_step_scope(obj)
+        elif type(obj) is GasChemistry:
             aerosol = args[1] if len(args) > 1 else kwargs.get("aerosol")
             scope = _gas_scope(obj, aerosol)
         elif type(obj) is Coagulation and _native_dispatch(

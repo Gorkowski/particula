@@ -41,9 +41,12 @@ for its process and receives the containers it needs at each step.
 | `particle_resolved` | Represented count per slot | Sum of per-particle mass times count | Positive represented air volume |
 
 Per-particle species mass is kg. Resolved number density is count/V. Gas
-concentration is kg/m^3 in complete gas order, including inert lanes. CPU
-strategies require one box. The [batched CPU runnables](#batched-cpu-runnable-execution)
-handle multiple boxes through the shared `RunnableABC` driver.
+concentration is kg/m^3 in complete gas order, including inert lanes.
+The CPU strategies for these particle distributions operate on one box at
+a time. The [batched CPU runnables](#batched-cpu-runnable-execution) handle
+multiple boxes through the shared `RunnableABC` driver. The
+[Kessler strategy](#transfer-cloud-water-to-rain-in-a-closed-box) also
+accepts a complete batch of warm-cloud moments directly.
 
 ### Pool observations from unequal box volumes
 
@@ -253,9 +256,53 @@ The WRF map rejects autoconversion alone above the available cloud water.
 Forward Euler rejects a total transfer above that amount. Shorten the step
 if any box fails this check. Zero seconds returns zero changes.
 
-The strategy predicts no drop numbers and excludes vapor exchange, heat
-and fallout. It operates directly on the Kessler layout, outside the
-`Aerosol` runnable sequence, recipes and prepared GPU execution.
+To advance the same [warm-cloud moments](../data-model/index.md#warm-cloud-moments-on-the-cpu)
+in place, bind them to a native CPU aerosol. The gas and environment must
+follow the same box order. Here the two boxes have different dry-air densities.
+The mixing ratios already use a dry-air mass basis, so the collection step
+requires no density conversion.
+
+```python
+from particula import Aerosol, citations
+from particula.dynamics.bulk.process import BulkMicrophysics
+from particula.gas import EnvironmentData, GasData
+from particula.runnable import RunnableSequence
+
+sample = Aerosol(
+    particles=water,
+    gas=GasData(["air"], np.array([0.029]), np.array([[1.2], [0.9]]), [False]),
+    environment=EnvironmentData([280, 290], [96000, 75000], [[0], [0]]),
+)
+collection = BulkMicrophysics(strategy=scheme)
+with citations.collect() as methods:
+    rates = collection.rate(sample)
+    collection.execute(sample, time_step=60)
+np.testing.assert_array_equal(rates[rain], tendency[rain])
+np.testing.assert_array_equal(water.values[cloud], qc)
+np.testing.assert_array_equal(water.values[rain], qr)
+
+# Advance another minute in two 30 s collection steps.
+cycle = RunnableSequence()
+cycle.add_process(collection)
+cycle.execute(sample, time_step=60, sub_steps=2)
+np.testing.assert_allclose(water.values[cloud] + water.values[rain], qc + qr,
+                           rtol=2e-15, atol=0)
+```
+
+The direct rate query returns a detached float64 vector per mass key in
+kg/kg dry air/s, including the box axis for one box. In `methods.cite()`,
+the query credits the continuous law and the first minute credits the WRF
+map. A direct Euler step credits the continuous law. Collect direct calls
+for attribution. The sequence itself does not report method use.
+
+Each substep updates cloud and rain together after every box succeeds.
+An overdraw leaves the failed substep unpublished and retains earlier
+completed substeps. A sequence may contain only one Kessler leaf. It already
+includes both autoconversion and accretion. Repeating collection or mixing
+it with a slot process fails before any update, even in a nested sequence.
+This NumPy CPU path predicts no drop numbers and excludes vapor exchange,
+heat and fallout. Bulk `CPUSimulation`, recording, restart, recipes and
+prepared execution remain unavailable.
 
 ## Direct/prepared Warp boundary
 
@@ -406,8 +453,9 @@ Runnable rates preserve the box axis even when B=1:
 | Coagulation (PMF/PDF), wall loss, surface particle exchange (discrete), dilution | `(B, N)` |
 | Nucleation | `(B,)` |
 | Breakup (discrete) | `(B, N)` |
+| Bulk microphysics (Kessler) | `(B,)` per cloud and rain mass key |
 
-Direct strategy rates and kernels keep their single-box shapes. Resolved
+Direct slot strategy rates and kernels keep their single-box shapes. Resolved
 coagulation still has no continuous number-rate API. Existing PMF/PDF
 coagulation composition limitations are unchanged. Latent condensation exposes
 `MassCondensation.last_latent_heat_energy` in J as `(B,)` for the most recent
