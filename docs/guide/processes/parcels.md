@@ -786,7 +786,10 @@ its place while that slot clears. If it takes the particle to a
 different cell, the solver rechecks upstream entries using the
 new route and discards the old release time. This recheck starts
 downstream and follows the chain back through cells with only one
-way out.
+way out. If a wall contact precedes a choice of two routes,
+a competing arrival can change which route wins on the next launch.
+The solver checks the slot on the selected route before releasing
+its occupant, even when the earlier projection followed another branch.
 
 Two entries can compete even when the receiving cell starts empty.
 Suppose a particle enters at +0.25 s and leaves at +0.375 s on
@@ -827,6 +830,14 @@ before the incoming parcel turns. A heavier particle can hover
 in an intermediate cell while the incoming particle rises in the
 same wind. It still occupies its slot until it leaves.
 
+The receiving wind can also carry a particle beyond the first
+side cell. For example, after an x wrap at +0.0625 s, a particle
+can cross a y face at +0.125 s and travel another 0.9375 m at
+4 m/s. It reaches the next cell at +0.359375 s. A resident due
+to leave at +0.5625 s still holds its slot then. A checkpoint at
+the wrap must preserve that resident. If the wind stops in the
+side cell, the particle never reaches the next slot.
+
 The path continues in the same direction through shared faces
 after a wrap, even if the landing cell is empty. The next occupied
 cell may lie along that path or through a side opening at its end.
@@ -856,6 +867,10 @@ The same axis order applies when planning a turn through that cell.
 For example, if x and y both retain before a z wrap, the return
 can expose a strip on the y wall. If a z outlet comes first and
 the other hits fall outside its group, the particle exits there.
+Only one axis commits per launch. If x reached its wall earlier,
+the solver still checks y and z together when their times are
+close enough. It measures each new group from the earliest
+remaining contact. A sequence of near ties cannot widen a group.
 For example, a particle can stay on the y wall, wrap in x at
 +0.25 s and slide into a shared strip at +0.375 s. A resident
 due to deposit at +0.5625 s still occupies the destination then.

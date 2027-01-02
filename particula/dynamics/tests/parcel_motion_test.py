@@ -6306,6 +6306,195 @@ def test_periodic_post_wrap_hovering_resident(
 
 
 @pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("shift", [4, 16, 17])
+@pytest.mark.parametrize("first", ["held", "retain", "near", "wrap"])
+def test_periodic_post_wrap_later_group(
+    trace, device, bounded_crossings, tmp_path, start, sign, shift, first
+):
+    """Recheck y and z after x commits, including a saved wall contact."""
+    u = math.ulp(1.0)
+    # x at +0.0625 s is a separate batch. In the near case x and z
+    # can qualify together, but only x commits on the first launch.
+    x = {"held": 1, "near": 0.875 + 24 * u}.get(first, 0.9375)
+    p = replace(
+        tracer("p", "a", (sign * x, 0.875, 0.875 + shift * u)), radius=3.3e-7
+    )
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    boxes = {"a": ((0, 0, 0), (1, 1, 1))}
+    wind = {"a": (sign, 1, 1 + slip), "e": (sign, 0, slip)}
+    walls = {("a", 2, 1): "open", ("e", 0, sign): "deposit"}
+    if first == "wrap":
+        boxes.update(b=((0, 1, 0), (1, 2, 1)), e=((1, 1, 0), (2, 2, 1)))
+        walls["a", 0, sign] = "periodic"
+        wind["b"] = (4 * sign, 0, slip)
+        yz = (1.5, 0.5)
+        # At +0.125 s the particle enters b at |x|=1/16 m.
+        # The remaining 15/16 m at 4 m/s puts it in e at +0.359375 s.
+        end = (sign * 1.390625, 1, 1)
+    else:
+        boxes["e"] = ((1, 0, 0), (2, 4 * u, 1))
+        walls["a", 1, 1] = "periodic"
+        yz = (2 * u, 0.5)
+        end = (sign * 1.625, 0, 1)
+    r = replace(
+        p, id="r", cell="e", position=(sign * 1.4375, *yz), count=5, charge=3
+    )
+    cluster = _motion_cluster(trace, _mirror_motion_boxes(boxes, sign))
+    opts = dict(device=device, air_velocity=wind, boundaries=walls)
+    state = MotionState(
+        start, (p, r), retained=(("p", 0, sign),) if first == "held" else ()
+    )
+    path = tmp_path / "later.json"
+    prefix = advance_motion(cluster, state, duration=0.0625, capacity=1, **opts)
+    assert replace(r, position=(sign * 1.5, *yz)) in prefix.particles
+    prefix.save(path)
+    for initial, duration in (
+        (state, 0.75),
+        (MotionState.load(path), 0.6875),
+        (state, np.longdouble(0.75)),
+    ):
+        if shift > 16:
+            # z wins before y. No slot in e is needed.
+            for cap in (1, 2):
+                bounded_crossings.clear()
+                out = advance_motion(
+                    cluster, initial, duration=duration, capacity=cap, **opts
+                )
+                assert not out.particles
+                assert [e.kind for e in out.events if e.particle == "p"][
+                    -1
+                ] == "open"
+            continue
+        out = _occupied_receiver(
+            cluster, initial, bounded_crossings, duration=duration, **opts
+        )
+        assert [e.destination for e in out.events if e.kind == "cross"] == (
+            ["b", "e"] if first == "wrap" else ["e"]
+        )
+        assert out.particles == (replace(p, cell="e", position=end),)
+        assert out.events[-1].time - start == 0.5625
+        assert out.events[-1].record == replace(r, position=(sign * 2, *yz))
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("sign", [-1, 1])
+@pytest.mark.parametrize("y", [24, 28])
+@pytest.mark.parametrize("landing", [0, 12])
+def test_periodic_post_wrap_branch_switch(
+    trace, device, bounded_crossings, tmp_path, start, sign, y, landing
+):
+    """A real competing landing can change the route after x retains."""
+    cells = {
+        "a": (0, 0, 0),
+        "b": (0, 1, 0),
+        "c": (0, 0, 1),
+        "eb": (1, 1, 0),
+        "ec": (1, 0, 1),
+        "q": (0, 1, -1),
+        "u": (0, 1, -2),
+    }
+    boxes = {
+        k: ((x, j, z), (x + 1, j + 1, z + 1)) for k, (x, j, z) in cells.items()
+    }
+    cluster = _motion_cluster(trace, _mirror_motion_boxes(boxes, sign))
+    u = math.ulp(1.0)
+    # y at +24 spacings is in the local window of x at +8. At +28
+    # it qualifies only on the launch after x. The competing landing
+    # in b at +12 ties z, exposing c and its occupied receiver ec.
+    p = replace(
+        tracer(
+            "p", "a", (sign * (0.875 - 8 * u), 0.875 - y * u, 0.875 - 12 * u)
+        ),
+        radius=3.3e-7,
+    )
+    q = replace(
+        p, id="q", cell="q", position=(sign * 0.25, 1.5, -0.125 - landing * u)
+    )
+    s = replace(q, id="u", cell="u", position=(sign * 0.25, 1.5, -1.125))
+    r = replace(
+        p,
+        id="r",
+        cell="ec",
+        position=(sign * 1.4375, 0.5, 1.5),
+        count=7,
+        charge=3,
+    )
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    opts = dict(
+        device=device,
+        air_velocity={
+            "a": (sign, 1, 1 + slip),
+            "b": (4 * sign, 0, slip),
+            "c": (4 * sign, 0, slip),
+            "eb": (sign, 0, slip),
+            "ec": (sign, 0, slip),
+            "q": (0, 0, 1 + slip),
+            "u": (0, 0, 1 + slip),
+        },
+        boundaries={
+            ("b", 1, 1): "periodic",
+            ("c", 2, 1): "periodic",
+            ("eb", 0, sign): "deposit",
+            ("ec", 0, sign): "deposit",
+        },
+    )
+    state = MotionState(start, (p, r, q, s))
+    capacity = dict.fromkeys(boxes, 2)
+    capacity["eb"] = 4
+    one = {**capacity, "ec": 1}
+    # At zero the first batch excludes y. On coarse clocks the
+    # earlier landing at +0 lets p take y once that landing commits.
+    uses_c = bool(landing or not start)
+    for cut in (0.5, 0.75):
+        bounded_crossings.clear()
+        if uses_c:
+            saved = repr(state)
+            with pytest.raises(ValueError, match="capacity"):
+                advance_motion(
+                    cluster, state, duration=cut, capacity=one, **opts
+                )
+            assert repr(state) == saved
+        else:
+            out = advance_motion(
+                cluster, state, duration=cut, capacity=one, **opts
+            )
+            assert (
+                next(row for row in out.particles if row.id == "p").cell == "eb"
+            )
+        bounded_crossings.clear()
+        out = advance_motion(
+            cluster, state, duration=cut, capacity=capacity, **opts
+        )
+        assert [e.destination for e in out.events if e.particle == "p"] == (
+            ["a", "c", "ec"] if uses_c else ["a", "b", "eb"]
+        )
+        if cut == 0.5:
+            assert (
+                replace(r, position=(sign * 1.9375, 0.5, 1.5)) in out.particles
+            )
+            path = tmp_path / "switch.json"
+            out.save(path)
+            bounded_crossings.clear()
+            out = advance_motion(
+                cluster,
+                MotionState.load(path),
+                duration=0.25,
+                capacity=capacity,
+                **opts,
+            )
+        # q's x crossing can set the timestamp of r's deposit. Check
+        # its physical impact and the earlier checkpoint separately.
+        assert [
+            (e.kind, e.record) for e in out.events if e.particle == "r"
+        ] == [("deposit", replace(r, position=(sign * 2, 0.5, 1.5)))]
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
 @pytest.mark.parametrize("early", [False, True])
 def test_periodic_post_wrap_corner_branch(
     trace, device, bounded_crossings, start, early

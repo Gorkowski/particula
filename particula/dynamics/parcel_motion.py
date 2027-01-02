@@ -876,7 +876,7 @@ def _extend_periodic_paths(periodic, live, velocity, mesh, speed, events):
 
 
 def _upstream_approaches(periodic, pending, incoming, velocity, mesh):
-    """Time upstream links only when their winds lead to a periodic path."""
+    """Trace winds into a periodic path and on to its receiving cells."""
     _, diagonal, destinations, residents, downstream = periodic
     parents = {}
     reached = []
@@ -912,6 +912,28 @@ def _upstream_approaches(periodic, pending, incoming, velocity, mesh):
             diagonal.add(face)
             downstream.setdefault(face[0], {})[face] = True
             reached.append((face[0], settling))
+    _side_receivers(parents, downstream, residents)
+
+
+def _side_receivers(parents, downstream, residents):
+    """Trace the receiving wind through empty cells beyond a side turn."""
+    # Follow only links exposed at the same settling speed. This keeps
+    # each resident's cutoff at a checkpoint. _turn_targets checks
+    # the actual impacts before deferring a competing transfer.
+    children = {}
+    forward = []
+    for (cell, settling), faces in parents.items():
+        for face in faces:
+            leg = cell, settling, face
+            if face[0] in downstream:
+                forward.append(leg)
+            else:
+                children.setdefault((face[0], settling), []).append(leg)
+    while forward:
+        cell, settling, face = forward.pop()
+        downstream.setdefault(face[0], {})[face] = True
+        residents.add(cell)
+        forward.extend(children.pop((cell, settling), ()))
 
 
 def _activate_approaches(diagonal, links, active, faces):
@@ -2575,7 +2597,7 @@ def _turn_targets(
     air, mesh, settling, patches, blocked = projection
     # A topological link alone cannot displace a competing hit.
     # Follow this landing's wind and private impact time. Include
-    # the first side receiver and stop on a repeated destination.
+    # reachable side receivers and stop on a repeated destination.
     # A continuing flight may already be pinned to a wall. It can
     # still enter an opening there after a transverse wrap, even
     # though its normal speed is zero during slide tracking.
@@ -2618,27 +2640,32 @@ def _turn_targets(
 
 
 def _turn_contacts(cell, relative, origin, boxes, endpoint, batch):
-    """Order the current batch by axis and subsequent contacts by time."""
+    """Order successive batches by time and contacts within each by axis."""
     contacts = []
     for axis, face in sorted(_moving_faces(cell, relative).items()):
         side = int(face[2] > 0)
         hit = _face_time(origin, axis, boxes[cell][side, axis], relative[axis])
         if hit <= endpoint:
             contacts.append((hit, axis, face))
-    if not contacts:
-        return []
-    if batch is None:
-        first = min(contacts)[0]
-        batch = {
-            axis
-            for hit, axis, _ in contacts
-            if hit == first or _within_contact_window(origin, axis, hit, first)
-        }
-    # The current batch already passed its admission checks. A
-    # projected landing starts a new flight with its own local window.
-    grouped = [c for c in contacts if c[1] in batch]
-    later = [c for c in contacts if c[1] not in batch]
-    return grouped + sorted(later)
+    # As in _cross_faces, only the first admitted axis commits. After
+    # a retain the other axes keep their flight origins. Recheck them
+    # against the earliest remaining hit, never the last near tie.
+    ordered = []
+    while contacts:
+        if batch is None:
+            first = min(contacts)[0]
+            batch = {
+                axis
+                for hit, axis, _ in contacts
+                if hit == first
+                or _within_contact_window(origin, axis, hit, first)
+            }
+        for index, (_, axis, _) in enumerate(contacts):
+            if axis in batch:
+                ordered.append(contacts.pop(index))
+                break
+        batch = None
+    return ordered
 
 
 def _next_turn(
@@ -2971,7 +2998,7 @@ def _order_transfers(
     _earlier_releases(
         transfers, entries, departures, waiting, endpoint, releases, starts
     )
-    turns = _downstream_turns(routes, transfers)
+    turns = _downstream_turns(routes, transfers, options, entries)
     provisional = set()
     if turns:
         before = set(waiting)
@@ -3002,7 +3029,7 @@ def _turn_releases(departures, entries, turns, windows, waiting):
                 waiting.setdefault(i, at)
 
 
-def _downstream_turns(routes, transfers):
+def _downstream_turns(routes, transfers, options, entries):
     """Keep the earliest unresolved turn and the first reachable arrival."""
     # Recompute from the selected axes when a blocked transfer
     # exposes a different route. An unused alternative cannot compete.
@@ -3015,11 +3042,23 @@ def _downstream_turns(routes, transfers):
             chosen is not None
             and (i, None) in routes
             and routes[i, None][0] < chosen
+            # A slot conflict can replace the transfer that the wall
+            # projection followed. Use the newly selected route instead.
+            and not any((i, a) in options for a in range(chosen))
         ):
             # Retention leaves the other axes in flight, including
             # any earlier transfer grouped with that wall contact.
             turn = min(turn, transfers[i][3])
-            chosen = None
+            # A relaunch after the wall can expose a new lower axis.
+            # If a competing landing can block it, the admitted route
+            # is still pending until the wall actually commits.
+            projected = next(iter(routes[i, None][2]), None)
+            if (
+                axis is None
+                or projected == transfers[i][2]
+                or projected not in entries
+            ):
+                chosen = None
         if axis != chosen:
             continue
         for cell, arrival in route.items():

@@ -546,7 +546,24 @@
         "diagonal.update": {"status": "reviewed", "reason": "Time rivals for a side receiver reachable with this settling speed."},
         "parents.pop": {"status": "reviewed", "reason": "Trace predecessors once per cell and settling speed, stopping at the start of the flight or a visited link."},
         "downstream.setdefault": {"status": "reviewed", "reason": "Keep the directed approach from a starting or intermediate cell, including a bridge to another seam."},
-        "residents.add": {"status": "reviewed", "reason": "Keep occupancy checks at intermediate destinations even for residents with a different settling speed."}
+        "residents.add": {"status": "reviewed", "reason": "Keep occupancy checks at intermediate destinations even for residents with a different settling speed."},
+        "_side_receivers": {"status": "reviewed", "reason": "Check subsequent receiving cells along the remaining directed links."}
+      }
+    },
+    "_side_receivers": {
+      "decisions": [
+        {"branch": "clock arithmetic", "status": "no-independent-claim", "reason": "Continue directed occupancy checks beyond the first side receiver with the existing settling and transfer rules."}
+      ],
+      "calls": {
+        "parents.items": {"status": "reviewed", "reason": "Inspect the incoming links left after tracing approaches to periodic faces."},
+        "forward.append": {"status": "reviewed", "reason": "Begin at a side transfer from a periodic path."},
+        "children.setdefault": {"status": "reviewed", "reason": "Index further transfers by source cell and settling speed."},
+        "children.setdefault((face[0], settling), []).append": {"status": "reviewed", "reason": "Keep each direction available to the incoming flight."},
+        "forward.pop": {"status": "reviewed", "reason": "Visit the next reachable transfer."},
+        "downstream.setdefault": {"status": "reviewed", "reason": "Record the faces available for projection after a turn."},
+        "residents.add": {"status": "reviewed", "reason": "Keep an occupant through the checkpoint if its own departure is later."},
+        "children.pop": {"status": "reviewed", "reason": "Expand each receiving cell once per settling speed."},
+        "forward.extend": {"status": "reviewed", "reason": "Continue along the receiving wind without joining disconnected flights."}
       }
     },
     "_activate_approaches": {
@@ -1146,11 +1163,14 @@
         "int": {"status": "reviewed", "reason": "Select the lower or upper boundary index."},
         "_moving_faces": {"status": "reviewed", "reason": "Identify moving axes in the receiving wind."},
         "_moving_faces(cell, relative).items": {"status": "reviewed", "reason": "Pair each axis with the matching boundary."},
-        "sorted": {"status": "reviewed", "reason": "Use axis priority within the admitted batch and time order thereafter."},
+        "sorted": {"status": "reviewed", "reason": "Consider eligible contacts in axis order at each launch."},
         "_face_time": {"status": "reviewed", "reason": "Locate each contact on its original flight."},
         "contacts.append": {"status": "reviewed", "reason": "Keep hits within the remaining interval."},
         "min": {"status": "reviewed", "reason": "Anchor a projected batch at its earliest hit."},
-        "_within_contact_window": {"status": "reviewed", "reason": "Use local flight times to order a projected landing."}
+        "_within_contact_window": {"status": "reviewed", "reason": "Use local flight times to order a projected landing."},
+        "enumerate": {"status": "reviewed", "reason": "Locate the first admitted axis in this group."},
+        "ordered.append": {"status": "reviewed", "reason": "Keep one committed contact per launch."},
+        "contacts.pop": {"status": "reviewed", "reason": "Recheck the remaining axes after each contact."}
       }
     },
     "_next_turn": {
@@ -1313,7 +1333,11 @@
         "min": {"status": "reviewed", "reason": "Keep the earliest unresolved contact, including a transfer grouped with a later wall hit, and the first projected arrival."},
         "turns.get": {"status": "reviewed", "reason": "Check the earliest approach seen so far."},
         "routes.items": {"status": "reviewed", "reason": "Consider each projection for a selected transfer or continuing flight."},
-        "route.items": {"status": "reviewed", "reason": "Check the reachable slots in this approach."}
+        "route.items": {"status": "reviewed", "reason": "Check the reachable slots in this approach."},
+        "next": {"status": "reviewed", "reason": "Identify the first receiver after the wall contact."},
+        "iter": {"status": "reviewed", "reason": "Read the projected slots in their flight order."},
+        "any": {"status": "reviewed", "reason": "Detect whether a transfer on a lower axis has already been displaced."},
+        "range": {"status": "reviewed", "reason": "Check only axes before the selected transfer."}
       }
     },
     "_earlier_releases": {
