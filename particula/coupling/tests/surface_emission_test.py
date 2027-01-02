@@ -5,7 +5,7 @@ from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from math import fsum, ulp
+from math import fsum, isqrt, sqrt, ulp
 from types import SimpleNamespace
 
 import numpy as np
@@ -2748,6 +2748,38 @@ def test_memoryless_oblique_tail(mode):
     assert len(surf.records) == (2 if mode == "resolved" else 0)
 
 
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+@pytest.mark.parametrize("integer", ["drag", "stop"])
+def test_memoryless_integer_rounds_to_max(mode, integer):
+    """An integer just above float64 maximum can still convert to it."""
+    largest = int(np.finfo(float).max)
+    if integer == "drag":
+        clock = np.float64
+        drag = largest // 2 + 2**969 - 1
+        stop = 1
+        east = sqrt(1 / float(drag))
+        intermediate = 2 * drag
+    else:
+        if np.finfo(np.longdouble).nmant != 63:
+            pytest.skip("requires x87 rounding of the integer stop")
+        clock = np.longdouble
+        drag = 1
+        stop = isqrt(largest + 2**969) + 1
+        east = clock(stop)
+        intermediate = stop**2
+    assert intermediate > largest and float(intermediate) == largest
+    speed = Fraction(*east.as_integer_ratio())
+    kg = float(drag * speed**2 / stop**2 - 1)
+    assert kg > 0
+    slots = int(mode == "resolved")
+    surf = _trace_schedule(mode, clock, east, 0, stop, drag=drag, slots=slots)
+    assert surf.emitted.item() == kg
+    assert len(surf.records) == slots
+    if slots:
+        with pytest.raises(ValueError, match="capacity"):
+            _trace_schedule(mode, clock, east, 0, stop, drag=drag, slots=0)
+
+
 @pytest.mark.parametrize("side", [-1, 0, 1])
 def test_memoryless_doubled_drag_admission(side):
     """Two squared components sum to 2⁻¹⁰²³. Only wide winds admit 2 Cd."""
@@ -2817,13 +2849,28 @@ def test_memoryless_trace_restart(mode, tmp_path):
         np.testing.assert_array_equal(value, clone.snapshot()[name])
 
 
-@pytest.mark.parametrize("motion", [False, True])
-@pytest.mark.parametrize("wide_end", [False, True])
-def test_wind_precision_is_local_to_the_frame(wide_end, motion, tmp_path):
-    """The crosswind contributes 2⁻⁶² on either clock, even in isolation."""
+@pytest.mark.parametrize(
+    "wide_end, motion, near",
+    [
+        (False, False, True),
+        (True, False, True),
+        (False, True, True),
+        (True, True, True),
+        (False, False, False),
+    ],
+)
+def test_wind_precision_is_local_to_the_frame(wide_end, motion, near, tmp_path):
+    """Later wide samples must not promote an earlier frame's arithmetic."""
     if np.finfo(np.longdouble).nmant < 63:
         pytest.skip("requires extended precision")
     flow = _ClockWind()
+    if near:
+        # At threshold, the crosswind contributes on either clock.
+        expected = [2.0**-64, 2.0**-64]
+    else:
+        # Away from threshold, 2.25 + 2⁻⁵² ties to even in float64.
+        flow.velocity = (1.5, 2.0**-26)
+        expected = [0.3125, 0.3125 + 2.0**-54]
     end = np.longdouble(0) if wide_end else 0.0
     first = GridReplay.record(GRID, flow, [-0.25, end], provenance="first")
     last = GridReplay.record(
@@ -2840,7 +2887,6 @@ def test_wind_precision_is_local_to_the_frame(wide_end, motion, tmp_path):
         )
 
     prefix, suffix, joined = map(schedule, (first, last, both))
-    expected = [2.0**-64, 2.0**-64]
     np.testing.assert_array_equal(joined.emitted[:, 0, 0], expected)
     np.testing.assert_array_equal(
         joined.emitted, np.concatenate([prefix.emitted, suffix.emitted])
