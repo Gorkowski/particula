@@ -3215,17 +3215,17 @@ def _ordered_slots(departures, entries, releases, windows, transfers, options):
 
 
 def _landing_cutoff(i, entry, landing, first, windows, options):
-    """Allow a different route only if due by the competing landing."""
+    """Allow an earlier route through the competing landing's axis."""
     hit, axis = landing
     cutoff = entry
     for a in range(3):
         if (i, a) not in options:
             continue
         at = options[i, a][2]
-        # Exact ties can exchange slots. A slightly later contact
-        # needs both axis priority and the original exchange window.
+        # Within the original window a contact on the landing axis
+        # commits with it. A higher axis waits for the next launch.
         window = min(windows[entry, i] or 0, windows[at, i] or 0)
-        if at > hit and (a >= axis or at - first > window):
+        if at > hit and (a > axis or at - first > window):
             cutoff = min(cutoff, at)
     return cutoff
 

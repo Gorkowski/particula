@@ -801,10 +801,14 @@ the slot. The first arrival determines when to reconsider later
 approaches to this cell. Each particle keeps its own departure time
 when the solver checks the slot it leaves behind.
 If an x entry has to wait for the first landing, a y transfer
-due by that landing can still go ahead. A slightly later y transfer
-can precede a z landing only within the original exchange window.
-An additional particle waiting for the vacated slot does not extend
-that window.
+due by that landing can still go ahead. Within the original
+exchange window, a slightly later y transfer can precede a z
+landing or commit with a y landing. For example, if x is 24
+spacings after the first y landing and another y transfer is
+12 spacings after it, both y transfers can proceed. A z transfer
+12 spacings after a y landing waits for the next launch, when x
+can regain priority. Neither an earlier wall contact nor another
+particle waiting for the vacated slot extends the window.
 
 A resident can free a slot along a different axis even when its
 velocity toward the periodic face is zero. For example, an exit
@@ -837,6 +841,13 @@ can cross a y face at +0.125 s and travel another 0.9375 m at
 to leave at +0.5625 s still holds its slot then. A checkpoint at
 the wrap must preserve that resident. If the wind stops in the
 side cell, the particle never reaches the next slot.
+The same check applies if the wind takes the particle out the
+side before it wraps. For example, a particle can enter a cell
+with a periodic x face at +0.125 s, leave through y at +0.375 s
+and reach the next occupied cell at +0.5 s. A resident due to
+leave at +0.5625 s still needs its slot. Earlier runs that used
+that slot too soon can now fail the capacity check. Replay from
+before the approach to recover the correct occupancy.
 
 The path continues in the same direction through shared faces
 after a wrap, even if the landing cell is empty. The next occupied

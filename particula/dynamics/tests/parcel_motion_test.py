@@ -6447,31 +6447,22 @@ def test_periodic_post_wrap_branch_switch(
     capacity = dict.fromkeys(boxes, 2)
     capacity["eb"] = 4
     one = {**capacity, "ec": 1}
-    # At zero the first batch excludes y. On coarse clocks the
-    # earlier landing at +0 lets p take y once that landing commits.
-    uses_c = bool(landing or not start)
+    # With a landing at +0, z at +12 can commit on the same
+    # axis. Retaining x does not reset that exchange. With a landing
+    # at +12, z ties it exactly. Neither case admits y at +24 or +28
+    # in the exchange anchored by u at +0.
     for cut in (0.5, 0.75):
         bounded_crossings.clear()
-        if uses_c:
-            saved = repr(state)
-            with pytest.raises(ValueError, match="capacity"):
-                advance_motion(
-                    cluster, state, duration=cut, capacity=one, **opts
-                )
-            assert repr(state) == saved
-        else:
-            out = advance_motion(
-                cluster, state, duration=cut, capacity=one, **opts
-            )
-            assert (
-                next(row for row in out.particles if row.id == "p").cell == "eb"
-            )
+        saved = repr(state)
+        with pytest.raises(ValueError, match="capacity"):
+            advance_motion(cluster, state, duration=cut, capacity=one, **opts)
+        assert repr(state) == saved
         bounded_crossings.clear()
         out = advance_motion(
             cluster, state, duration=cut, capacity=capacity, **opts
         )
         assert [e.destination for e in out.events if e.particle == "p"] == (
-            ["a", "c", "ec"] if uses_c else ["a", "b", "eb"]
+            ["a", "c", "ec"]
         )
         if cut == 0.5:
             assert (
@@ -6492,6 +6483,176 @@ def test_periodic_post_wrap_branch_switch(
         assert [
             (e.kind, e.record) for e in out.events if e.particle == "r"
         ] == [("deposit", replace(r, position=(sign * 2, 0.5, 1.5)))]
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("landing, alternative", [(1, 1), (2, 2), (1, 2)])
+@pytest.mark.parametrize("peer", [False, True])
+def test_periodic_post_wrap_landing_axis(
+    trace, device, bounded_crossings, start, landing, alternative, peer
+):
+    """An alternative can commit on the same axis as the first landing."""
+
+    def shift(point, axis, distance):
+        values = list(point)
+        values[axis] += distance
+        return tuple(values)
+
+    cells = {
+        "b": (0, 0, -1),
+        "d": shift((0, 0, -1), landing, -1),
+        "w": (-1, 0, -1),
+        "e": shift((-1, 0, -1), alternative, 1),
+        "q": shift((-1, 0, -1), alternative, -1),
+    }
+    boxes = {k: (v, tuple(x + 1 for x in v)) for k, v in cells.items()}
+    boxes["a"] = ((0, -1, 0), (1, 1, 1))
+    cluster = _motion_cluster(trace, boxes)
+    p = replace(
+        tracer("p", "d", shift((0.5, 0.5, -0.5), landing, -0.75)),
+        radius=3.4375e-7,
+    )
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    opts = dict(
+        device=device,
+        boundaries={("a", 1, 1): "periodic"},
+        air_velocity={
+            "d": shift((0, 0, slip), landing, 1),
+            "w": shift((1, 0, slip), alternative, 1),
+            "e": (-1, 0, slip),
+            "q": shift((0, 0, slip), alternative, 1),
+            "b": (0, 0, 8 + slip),
+            "a": (0, 8, slip),
+        },
+    )
+    u = math.ulp(1.0)
+    for x in (16, 17, 24, 29):
+        w = replace(
+            p,
+            id="w",
+            cell="w",
+            position=shift(
+                (-0.25 - x * u, 0.5, -0.5), alternative, 0.25 - 12 * u
+            ),
+            count=7,
+            charge=2,
+        )
+        rows = (p, w)
+        if peer:
+            rows += (
+                replace(
+                    p,
+                    id="q",
+                    cell="q",
+                    position=shift(
+                        (-0.5, 0.5, -0.5), alternative, -0.75 - 12 * u
+                    ),
+                ),
+            )
+        # A y landing commits before a z alternative. The next group
+        # then starts at +12 spacings, so x can go first through +28.
+        limit = 16 if landing == alternative else 28
+        state = MotionState(start, rows)
+        for cap in (1, 2):
+            bounded_crossings.clear()
+            limits = {**dict.fromkeys(boxes, 3), "b": cap, "w": 1}
+            if x <= limit and cap == 1:
+                saved = repr(state)
+                with pytest.raises(ValueError, match="capacity"):
+                    advance_motion(
+                        cluster, state, duration=0.625, capacity=limits, **opts
+                    )
+                assert repr(state) == saved
+                continue
+            out = advance_motion(
+                cluster, state, duration=0.625, capacity=limits, **opts
+            )
+            route = [e.destination for e in out.events if e.particle == "w"]
+            if x <= limit:
+                assert route[0] == "b"
+            else:
+                assert route == ["e"]
+                end = shift(
+                    (-0.375 - (x - 24) * u, 0.5, -0.5), alternative, 0.5
+                )
+                assert replace(w, cell="e", position=end) in out.particles
+            if peer:
+                assert next(r for r in out.particles if r.id == "q").cell == "w"
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("release", [0.375, 0.5625])
+def test_periodic_post_wrap_side_before_seam(
+    trace, device, bounded_crossings, tmp_path, start, release
+):
+    """The side wind can reach an occupied cell without taking the seam."""
+    boxes = {
+        "d": ((0, 0, -1), (1, 1, 0)),
+        "a": ((0, 0, 0), (1, 1, 1)),
+        "b": ((0, 1, 0), (1, 2, 1)),
+        "c": ((0, 2, 0), (1, 3, 1)),
+    }
+    cluster = _motion_cluster(trace, boxes)
+    p = tracer("p", "d", (0.25, 0.5, -0.125))
+    r = replace(tracer("r", "c", (0.5, 2.5, 1 - release)), count=5, charge=2)
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    opts = dict(
+        device=device,
+        boundaries={("a", 0, 1): "periodic", ("c", 2, 1): "deposit"},
+        air_velocity={
+            "d": (0, 0, 1 + slip),
+            "a": (0.5, 2, slip),
+            "b": (0, 8, slip),
+            "c": (0.25, 0, 1 + slip),
+        },
+    )
+    state = MotionState(start, (p, r))
+    for cut in (0, 0.25):
+        initial = state
+        bounded_crossings.clear()
+        if cut:
+            mid = advance_motion(
+                cluster, state, duration=cut, capacity=1, **opts
+            )
+            path = tmp_path / "side.json"
+            mid.save(path)
+            initial = MotionState.load(path)
+            assert initial == mid
+            assert (
+                replace(r, position=(0.5625, 2.5, 1.25 - release))
+                in initial.particles
+            )
+        if release > 0.5:
+            saved = repr(initial)
+            with pytest.raises(ValueError, match="capacity"):
+                advance_motion(
+                    cluster, initial, duration=0.75 - cut, capacity=1, **opts
+                )
+            assert repr(initial) == saved
+            bounded_crossings.clear()
+        out = advance_motion(
+            cluster,
+            initial,
+            duration=0.75 - cut,
+            capacity=2 if release > 0.5 else 1,
+            **opts,
+        )
+        assert out.time == start + 0.75
+        assert out.particles == (
+            replace(p, cell="c", position=(0.4375, 2, 0.25)),
+        )
+        assert [e.destination for e in out.events if e.particle == "p"] == [
+            "a",
+            "b",
+            "c",
+        ]
+        assert [
+            (e.kind, e.record) for e in out.events if e.particle == "r"
+        ] == [("deposit", replace(r, position=(0.5 + 0.25 * release, 2.5, 1)))]
 
 
 @pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
