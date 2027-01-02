@@ -116,6 +116,40 @@ def test_gamma_cell_means():
     )
 
 
+def test_gamma_crossing_residuals(rates):
+    """Compare C with the continuous law at the same truncated count density."""
+    a = _XT / _MEAN
+    s = math.exp(-a)
+    probability = s * (a - 1 + s) / (1 - s) ** 2
+    # At z = x + y - a, integrate the polynomial in the comparison notes
+    # using I_k = integral from 0 to a of z**k exp(-z), by parts.
+    moments = [1 - s]
+    for k in range(1, 5):
+        moments.append(k * moments[-1] - a**k * s)
+    f0 = a**3 * moments[0] - moments[3]
+    f1 = a * f0 + a**3 * moments[1] - moments[4]
+    scale = 9.44e9 * (128 * _MEAN / (1 - s)) ** 2 * s / (3 * _VOLUME * _MD)
+    number, water = scale * f0, scale * _MEAN * f1
+    # Independent 2D Gauss-Legendre integration on 0<x<a, a-x<y<a.
+    # Allow 2e-14 relative for quadrature roundoff (32 and 64 nodes/axis).
+    assert_allclose(
+        [math.comb(128, 2) * probability, number, water],
+        [8.50723475665595, 995.205463072537, 2.869967007872918e-7],
+        rtol=2e-14,
+        atol=0,
+    )
+    for pair, retained in (
+        (rates["C"].mean_field, [0.443117846128433, 0.443106558335818]),
+        (rates["C"].distinct, [0.377845380339601, 0.367137351201873]),
+    ):
+        assert_allclose(
+            [pair.rain_number / number, pair.rain_liquid / water],
+            retained,
+            rtol=2e-14,
+            atol=0,
+        )
+
+
 @pytest.mark.parametrize(
     "case, tail, crossings, headroom, gap",
     [
@@ -252,7 +286,7 @@ def test_last_exact_count():
     assert scaled.population.sum() == 2**53
 
 
-@pytest.mark.parametrize("copies", [False, 0, -1, 1.5, 2**53 // 130 + 1])
+@pytest.mark.parametrize("copies", [True, False, 0, -1, 1.5, 2**53 // 130 + 1])
 def test_invalid_scale(copies):
     """Reject ambiguous counts and overflow before expanding any population."""
     with pytest.raises(ValueError, match="integer copies"):

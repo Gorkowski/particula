@@ -22,8 +22,8 @@ Both have exactly 4096u in 128 drops, mean mass m = 32u, liquid loading
 1.953125 g/m³ and zero rain. Dividing water and count by Md gives
 qc = 1/576 kg/kg and Nc ≈ 5.96523 × 10⁷ kg⁻¹. Binary units keep both sums
 exact before normalization. The separate `rainy` box adds two 2xₜ drops to
-A (qr ≈ 0.000484675 kg/kg, Nr = 2/Md). It exercises accretion and one
-distinct rain pair.
+A (qr ≈ 0.000484675 kg/kg, Nr = 2/Md). Alongside accretion, this box
+exercises cloud and rain self-collection and bulk autoconversion.
 
 | Case | Mean cloud radius (µm) | Cloud drops above xₜ/2 | Distinct cloud pairs forming rain | xₜ − largest cloud mass (kg) | Minimum absolute cloud pair sum gap to xₜ (kg) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -62,6 +62,37 @@ The discrete second moment in units of m² is 1.98094336 versus 1.98711580
 after continuous truncation and 2 before truncation. Replication cannot
 recover the within-cell variance.
 
+### Initial rain production lost in C
+
+Compare the 128 cell means with the **same truncated, renormalized law**
+at 128/V drops per m³. In units of m the parent masses x and y have
+density exp(−x)/(1−s) on (0,a). A crossing requires x+y ≥ a. Integrating
+over a−x ≤ y < a gives probability s(a−1+s)/(1−s)², hence 8.507235
+expected crossing pairs among 8128 distinct pairs in 128 independent
+draws. The deterministic cell means give only four.
+
+For the continuous mean field, weight the joint density on this triangle
+by the Eq. (4) kernel k_c m²(x²+y²) and multiply by 128²/(2 V Md).
+For water include the additional factor m(x+y). At fixed z = x+y−a,
+integrating x²+y² over z ≤ x ≤ a gives 2(a³−z³)/3. Thus the two rates are
+
+    F_j = ∫₀ᵃ exp(−z) (a³−z³) (a+z)ʲ dz
+    dNr/dt = k_c (128 m)² s F₀ / [3 V Md (1−s)²]
+    dqr/dt = k_c (128 m)² s m F₁ / [3 V Md (1−s)²]
+
+| Eq. (4) calculation | dNr/dt (drops/kg dry air/s) | dqr/dt (kg/kg dry air/s) |
+| --- | ---: | ---: |
+| Continuous truncated mean field | 995.2054631 | 2.86996701e−7 |
+| C cell means including the diagonal | 440.9933013 | 1.27170120e−7 |
+| C distinct physical pairs | 376.0337867 | 1.05367209e−7 |
+
+Discretization alone retains 44.312% of the number rate and 44.311% of
+the water rate. Removing the diagonal for this finite box further lowers
+the two rates by 14.73% and 17.14%, respectively, since one cell mean
+exceeds xₜ/2. Replicating C reduces only the finite-box difference.
+The coarse C spectrum is unconverged for rain production. Its missing
+crossings cannot be attributed to bulk closure error.
+
 ## Interpreting rates and scaling
 
 The [distinct-pair reference](../../particula/dynamics/coagulation/particle_resolved_step/_cloud_pair_reference.py)
@@ -84,7 +115,8 @@ requires unit slots.
 The corrected Appendix A rates assign xₜ to new rain and already include
 conversion in the combined cloud number sink. Sum the four signed terms
 once. [WRF v4.6.1 option 1](https://github.com/wrf-model/WRF/blob/d66e442fccc04111067e29274c9f9eaccc3cef28/phys/module_mp_kessler.F#L205-L212)
-supplies the [continuous Kessler limit](../../particula/dynamics/bulk/kessler.py).
+gives a finite-step transfer. Here the [continuous Kessler rates](../../particula/dynamics/bulk/kessler.py)
+use the limit of transfer divided by Δt as Δt → 0.
 Add its two mass rates for rain and subtract the same sum from cloud.
 Kessler has no number equation. Identical A/B input forces identical
 initial rates within each bulk scheme even though the pair transfers differ.
