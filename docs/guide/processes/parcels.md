@@ -1243,6 +1243,16 @@ the threshold, with the larger machine epsilon of the wind samples
 and float64. This margin only selects the calculation. Even inside it,
 any positive release that survives mass rounding needs a resolved slot.
 
+For these near-threshold segments the schedule keeps the integrated
+excess as a ratio while it applies the patch area, emission coefficient
+and elapsed time and subtracts the demand from the bed. It uses exact
+rational crossings when possible and extra precision for irrational
+crossings. The first release can round to the initial stock in float64
+while a small amount remains for the next frame. Check `remaining` at
+the frame boundary before assuming the bed is empty. When the total
+demand in one frame is exactly half the smallest positive float64 mass,
+the tie keeps that mass on the bed.
+
 If a custom wind provider returns float16 or float32 samples, the
 memoryless flux calculation can lose range while computing shear.
 It retries affected intervals in float64 and checks threshold contact
@@ -1288,11 +1298,13 @@ Check the released kg and slot count even if motion begins just before
 the frame ends.
 
 Away from threshold and range retries, memoryless patches use the wind
-samples' arithmetic for shear. The peak check leaves integer threshold
-squares above the float64 range to that calculation, as well as doubled
-integer drag above that range for float64 or narrower winds. If integer
-conversion overflows, construction raises `ValueError` for the entire
-schedule.
+samples' arithmetic for shear. When an integer threshold square or
+twice an integer drag exceeds float64 range, the schedule first checks
+whether that calculation succeeds. This depends on the intermediate
+types, which can differ between a ramp and a steady wind. Integer
+conversion overflow raises `ValueError` for the entire schedule. If the
+calculation succeeds, the same near-threshold check applies using the
+original inputs.
 
 Rebuild from the original thresholds and drag before restoring an older
 checkpoint. A previously rounded start can change the schedule identifier

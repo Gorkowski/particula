@@ -189,20 +189,19 @@ def _contact_integral(u0, u1, threshold, cd, *, preserve_range):
     drag = _binary_fraction(cd)
     moving = drag * sum(v * v for v in left) > level
     return _motion_step(
-        left, right, level, level, drag, moving, preserve_range=preserve_range
+        left,
+        right,
+        level,
+        level,
+        drag,
+        moving,
+        preserve_range=preserve_range,
+        keep_ratio=preserve_range,
     )[0]
 
 
 def _near_peak(u0, u1, threshold, cd):
     """Select exact contact arithmetic when the peak is near threshold."""
-    # Leave oversized integer coefficients on the original path. Whether
-    # they convert successfully depends on both wind and drag precision.
-    largest = float(np.finfo(float).max)
-    if isinstance(threshold, int) and threshold**2 > largest:
-        return False
-    if isinstance(cd, int) and 2 * cd > largest and u0.dtype.itemsize <= 8:
-        return False
-
     # Squared linear wind is convex. Only a peak at an endpoint can
     # put the entire positive part at risk of cancellation. Switch to
     # exact contact decisions before subtraction loses half the bits.
@@ -219,9 +218,22 @@ def _near_peak(u0, u1, threshold, cd):
 
 def _excess_integral(u0, u1, threshold, cd):
     """Integrate positive normalized excess shear over unit linear-wind time."""
-    if _near_peak(u0, u1, threshold, cd):
-        return _contact_integral(u0, u1, threshold, cd, preserve_range=True)
+    if not _near_peak(u0, u1, threshold, cd):
+        return _wind_integral(u0, u1, threshold, cd)
 
+    # Conversion of oversized integers depends on intermediate types.
+    # Preserve existing failures, but never use the rounded result to
+    # decide whether an admitted segment has positive excess.
+    largest = float(np.finfo(float).max)
+    if (isinstance(threshold, int) and threshold**2 > largest) or (
+        isinstance(cd, int) and 2 * cd > largest
+    ):
+        _wind_integral(u0, u1, threshold, cd)
+    return _contact_integral(u0, u1, threshold, cd, preserve_range=True)
+
+
+def _wind_integral(u0, u1, threshold, cd):
+    """Integrate in the wind arithmetic, retrying narrow range failures."""
     if u0.dtype.kind == "f" and u0.dtype.itemsize < 8:
         limits = np.finfo(u0.dtype)
         tiny, largest = float(limits.tiny), float(limits.max)
@@ -334,7 +346,8 @@ def _debit(stock, area, coefficient, duration, integral):
     if not integral:
         return stock
     if isinstance(integral, Fraction):
-        # A motion integral can lie outside float64 while its kg fit.
+        # Keep unrounded contact integrals and extreme motion integrals
+        # through scaling and subtraction from the unrounded stock.
         scale = prod(map(_binary_fraction, (area, coefficient, duration)))
         return max(0, stock - scale * integral)
     if integral == np.inf:
@@ -634,7 +647,7 @@ def _motion_integral(value):
     return rounded if rounded >= _MIN_NORMAL else value
 
 
-def _to_crossing(a, b, c, level, stop_sq, preserve_range):
+def _to_crossing(a, b, c, level, stop_sq, preserve_range, keep_ratio):
     """Integrate from above a level to the first contact on unit time.
 
     The squared speed is a t² + 2 b t + c, with b < 0. For the smaller
@@ -644,30 +657,50 @@ def _to_crossing(a, b, c, level, stop_sq, preserve_range):
     excess = c - level
     disc = b * b - a * excess
     ratio = disc / (b * b)
-    factor = 1 / (1 + sqrt(ratio))
-    try:
-        r = float(excess / -b) * factor
-        mean = float(excess / stop_sq) * (2 - factor) / 3
-        integral = r * (mean + float((level - stop_sq) / stop_sq))
-        if not preserve_range or (
-            r >= _MIN_NORMAL and _MIN_NORMAL <= integral < np.inf
-        ):
-            return integral
-    except OverflowError:
-        if not preserve_range:
-            raise
+    if not keep_ratio:
+        factor = 1 / (1 + sqrt(ratio))
+        try:
+            r = float(excess / -b) * factor
+            mean = float(excess / stop_sq) * (2 - factor) / 3
+            integral = r * (mean + float((level - stop_sq) / stop_sq))
+            if not preserve_range or (
+                r >= _MIN_NORMAL and _MIN_NORMAL <= integral < np.inf
+            ):
+                return integral
+        except OverflowError:
+            if not preserve_range:
+                raise
 
-    # A very short leg can still carry a finite release. Recover rational
-    # roots exactly. For an irrational root the original floating factor
-    # stays between 1/2 and 1, regardless of the crossing time's scale.
+    # Recover rational roots exactly. Retain the floating factor for
+    # motion retries, where only the range of the integral was lost.
     root = Fraction(isqrt(ratio.numerator), isqrt(ratio.denominator))
-    weight = 1 / (1 + root) if root * root == ratio else Fraction(factor)
+    if root * root == ratio:
+        weight = 1 / (1 + root)
+    elif keep_ratio:
+        # The factor lies in [1/2, 1]. Keep 2148 fractional bits, more
+        # than the 2098 bits between the smallest and largest float64
+        # masses. A common binary denominator bounds growth across knots.
+        scale = _MASS_UNIT.denominator**2
+        scaled = isqrt((ratio.numerator * scale**2) // ratio.denominator)
+        weight = Fraction(scale**2 // (scale + scaled), scale)
+    else:
+        weight = Fraction(factor)
     duration = excess / -b * weight
     mean = (excess * (2 - weight) / 3 + level - stop_sq) / stop_sq
-    return _motion_integral(duration * mean)
+    return duration * mean if keep_ratio else _motion_integral(duration * mean)
 
 
-def _motion_step(left, right, low, high, drag, moving, *, preserve_range=False):
+def _motion_step(
+    left,
+    right,
+    low,
+    high,
+    drag,
+    moving,
+    *,
+    preserve_range=False,
+    keep_ratio=False,
+):
     """Return normalized release and end state, resting at stop equality.
 
     Keep squared speeds and contact decisions exact for the supplied
@@ -688,13 +721,17 @@ def _motion_step(left, right, low, high, drag, moving, *, preserve_range=False):
         touches = -a < b < 0 and b * b >= a * (c - low)
         if end > low and not touches:
             value = (a / 3 + b + c - low) / low
+            if keep_ratio:
+                return value, True
             return (
                 _motion_integral(value) if preserve_range else float(value)
             ), True
-        total = _to_crossing(a, b, c, low, low, preserve_range)
+        total = _to_crossing(a, b, c, low, low, preserve_range, keep_ratio)
     if end > high:
         # Integrate the rising leg backward from the final wind.
-        rise = _to_crossing(a, -(a + b), end, high, low, preserve_range)
+        rise = _to_crossing(
+            a, -(a + b), end, high, low, preserve_range, keep_ratio
+        )
         if preserve_range and (
             isinstance(total, Fraction)
             or isinstance(rise, Fraction)
@@ -821,9 +858,11 @@ class SurfaceEmission:
 
     For memoryless patches, if the peak friction velocity of a linear
     segment is near threshold, the schedule checks the original binary
-    inputs for positive excess. Exact equality releases nothing. A small
-    perpendicular wind can still require a resolved slot even when the
-    displayed speed equals the threshold.
+    inputs for positive excess and carries the integrated ratio through
+    the bed debit. A release can round to the initial stock while leaving
+    a trace for the next interval. Exact equality releases nothing. A
+    small perpendicular wind can still require a resolved slot even when
+    the displayed speed equals the threshold.
 
     For custom float16 or float32 winds, the memoryless flux calculation
     retries in float64 when a shear factor or intermediate loses range.

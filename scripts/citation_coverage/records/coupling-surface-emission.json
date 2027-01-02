@@ -154,8 +154,6 @@
       ],
       "calls": {
         "abs": {"status": "reviewed", "reason": "Measure distance to the threshold from either side."},
-        "float": {"status": "reviewed", "reason": "Compare with the Python float range."},
-        "isinstance": {"status": "reviewed", "reason": "Identify integer drag and threshold inputs."},
         "max": {"status": "reviewed", "reason": "Select the coarser precision and the larger endpoint speed."},
         "np.errstate": {"status": "reviewed", "reason": "Keep the endpoint probe independent of the caller’s range policy."},
         "np.finfo": {"status": "reviewed", "reason": "Read the working precision and float64 range."},
@@ -167,13 +165,25 @@
     },
     "_excess_integral": {
       "decisions": [
+        {"branch": "admission", "status": "no-independent-claim", "reason": "Check legacy integer conversions independently of threshold decisions for admitted segments."}
+      ],
+      "calls": {
+        "_contact_integral": {"status": "reviewed", "reason": "Carry the near-peak integral through mass scaling and stock subtraction."},
+        "_near_peak": {"status": "reviewed", "reason": "Select the exact calculation near the peak of a linear wind segment."},
+        "_wind_integral": {"status": "reviewed", "reason": "Preserve ordinary wind arithmetic and check whether oversized integer inputs are admitted."},
+        "float": {"status": "reviewed", "reason": "Compare with the Python float range."},
+        "isinstance": {"status": "reviewed", "reason": "Identify integer drag and threshold inputs."},
+        "np.finfo": {"status": "reviewed", "reason": "Check the range of integer shear coefficients."}
+      }
+    },
+    "_wind_integral": {
+      "decisions": [
         {"branch": "narrow winds", "status": "no-independent-claim", "reason": "Check drag and squared threshold before scalar conversion. Retry range errors through normalization in float64. Preserve narrow rounding when an underflowing correction leaves a normal integral."}
       ],
       "calls": {
         "FloatingPointError": {"status": "reviewed", "reason": "Select the float64 retry before a scalar conversion silently loses range."},
         "_contact_integral": {"status": "reviewed", "reason": "Evaluate positive excess from the represented inputs when the peak or a retried endpoint is near threshold."},
         "_integrate_shear": {"status": "reviewed", "reason": "Evaluate the existing linear-wind shear integral at the selected precision."},
-        "_near_peak": {"status": "reviewed", "reason": "Select the exact calculation near the peak of a linear wind segment."},
         "_shear_quadratic": {"status": "reviewed", "reason": "Form the polynomial at the same precision as the integration."},
         "abs": {"status": "reviewed", "reason": "Measure distance to the threshold from either side."},
         "float": {"status": "reviewed", "reason": "Compare scalar factors with the wind dtype limits."},
@@ -425,10 +435,10 @@
         {"branch": "to crossing", "status": "no-independent-claim", "reason": "Evaluate the integrated quadratic to a crossing with the stable small root. No separate flux law."}
       ],
       "calls": {
-        "Fraction": {"status": "reviewed", "reason": "Recover a rational root or retain the bounded binary root factor."},
+        "Fraction": {"status": "reviewed", "reason": "Keep a rational root or a bounded binary approximation to the crossing factor."},
         "_motion_integral": {"status": "reviewed", "reason": "Avoid losing a restored crossing integral before physical scaling."},
         "float": {"status": "reviewed", "reason": "Convert a scalar or identifier."},
-        "isqrt": {"status": "reviewed", "reason": "Check for an exact rational square root when retrying a crossing."},
+        "isqrt": {"status": "reviewed", "reason": "Identify rational roots and resolve the memoryless crossing factor beyond the float64 mass exponent span."},
         "sqrt": {"status": "reviewed", "reason": "Take the square root of the scalar or array expression."}
       }
     },

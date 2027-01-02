@@ -2486,7 +2486,8 @@ def test_memoryless_threshold(mode, clock, east, north, drag, stop):
 
     x, y = (ratio(clock(v)) for v in wind.velocity)
     cd, level = ratio(drag), ratio(stop)
-    kg = float(max(0, cd * (x**2 + y**2) / level**2 - 1))
+    demand = max(0, cd * (x**2 + y**2) / level**2 - 1)
+    kg = float(demand)
 
     def schedule(slots):
         return SurfaceEmission(
@@ -2506,7 +2507,9 @@ def test_memoryless_threshold(mode, clock, east, north, drag, stop):
     surf = schedule(slots)
     assert surf.moving is None
     assert surf.emitted.item() == kg
-    np.testing.assert_array_equal(surf.remaining[:, 0, 0], [1, 1 - kg])
+    np.testing.assert_array_equal(
+        surf.remaining[:, 0, 0], [1, float(1 - demand)]
+    )
     assert surf.records.shape == (slots, 3)
     if slots:
         np.testing.assert_array_equal(surf.records, [[0, 0, 0]])
@@ -2563,6 +2566,211 @@ def test_memoryless_brief_crossing(reverse, peak):
     )
     np.testing.assert_allclose(surf.emitted, kg, atol=0, rtol=3e-16)
     assert len(surf.records) == int(kg > 0)
+
+
+def _trace_schedule(
+    mode,
+    clock,
+    speed,
+    cross,
+    stop,
+    *,
+    stock=1.0,
+    coefficient=1.0,
+    drag=1.0,
+    slots=None,
+    initial=None,
+    frames=1,
+):
+    """Use a square metre with one material and one-second frames."""
+
+    class TraceWind(_ClockWind):
+        def sample(self, xyz, time, *, device="cpu"):
+            self.velocity = (
+                initial if initial is not None and time == 0 else (speed, cross)
+            )
+            return super().sample(xyz, time, device=device)
+
+    forcing, _ = setup([0] * (frames + 1), np.arange(frames + 1, dtype=clock))
+    return SurfaceEmission(
+        forcing,
+        TraceWind(),
+        [BedPatch("bed", 0, 1.0, (stock,))],
+        [
+            replace(
+                CLASSES[0],
+                threshold=stop,
+                coefficient=coefficient,
+                fractions=(1.0,),
+            )
+        ],
+        ("silica",),
+        reference_height=1.0,
+        ejection_height=0.25,
+        drag_coefficient=drag,
+        representation=mode,
+        capacity=slots,
+    )
+
+
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+@pytest.mark.parametrize("side", [-1, 0, 1])
+@pytest.mark.parametrize("ramp", [False, True])
+def test_memoryless_mass_midpoint(mode, side, ramp):
+    """Only demand strictly above half a float64 mass unit earns a slot."""
+    wide = np.longdouble
+    x = wide("1.1")
+    y = np.ldexp(x, -20)
+    if side:
+        y = np.nextafter(y, wide(np.inf if side > 0 else 0))
+    # For a crosswind ramp the mean square is one third of the peak.
+    coefficient = (3 if ramp else 1) * 2.0**-1035
+    demand = (
+        Fraction(*y.as_integer_ratio()) / Fraction(*x.as_integer_ratio())
+    ) ** 2
+    demand *= Fraction(coefficient) / (3 if ramp else 1)
+    unit = Fraction(1, 2**1074)
+    assert (demand > unit / 2) - (demand < unit / 2) == side
+    kg = float(unit) if side > 0 else 0.0
+
+    def schedule(slots):
+        return _trace_schedule(
+            mode,
+            wide,
+            x,
+            y,
+            x,
+            coefficient=coefficient,
+            initial=(x, 0.0) if ramp else None,
+            slots=slots,
+        )
+
+    slots = int(mode == "resolved" and kg > 0)
+    surf = schedule(slots)
+    assert surf.emitted.item() == kg
+    assert len(surf.records) == slots
+    if slots:
+        with pytest.raises(ValueError, match="capacity"):
+            schedule(0)
+
+
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+@pytest.mark.parametrize(
+    "clock, x", [(np.float64, 1.2), (np.longdouble, 1.25), (np.float64, 1.0)]
+)
+@pytest.mark.parametrize("lower", [False, True])
+def test_memoryless_trace_exhaustion(mode, clock, x, lower):
+    """A rounded first release can equal the stock while a real tail remains."""
+    y = 2.0**-20
+    exact = (Fraction(y) / Fraction(x)) ** 2
+    stock = float(exact)
+    if lower:
+        stock = float(np.nextafter(stock, 0))
+    tail = float(max(0, Fraction(stock) - exact))
+    assert (tail > 0) == (x != 1 and not lower)
+
+    def schedule(slots):
+        return _trace_schedule(
+            mode, clock, x, y, x, stock=stock, frames=2, slots=slots
+        )
+
+    slots = (1 + int(tail > 0)) if mode == "resolved" else 0
+    surf = schedule(slots)
+    np.testing.assert_array_equal(surf.emitted[:, 0, 0], [stock, tail])
+    np.testing.assert_array_equal(surf.remaining[:, 0, 0], [stock, tail, 0])
+    np.testing.assert_array_equal(surf.records[:, 0], np.arange(slots))
+    if slots:
+        with pytest.raises(ValueError, match="capacity"):
+            schedule(slots - 1)
+
+
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+@pytest.mark.parametrize("clock", [np.float64, np.longdouble])
+@pytest.mark.parametrize("offset", [-3, 0, 1])
+def test_memoryless_admitted_integer_stop(mode, clock, offset):
+    """Resolve the side of an oversized stop after wide drag admits a ramp."""
+    info = np.finfo(np.longdouble)
+    if info.maxexp <= 1026 or info.nmant != 63:
+        pytest.skip("requires x87 extended precision for the admission cases")
+    stop = 2**513 + offset * 2**447
+    drag = np.longdouble(2) ** 1026
+    cross = 2.0**-33
+    # The entire ramp lies above (or touches) the stop for offsets <= 0.
+    # For offset +1 even the peak falls short.
+    start = Fraction(2**1026, stop**2)
+    gain = start * Fraction(cross) ** 2
+    assert start >= 1 or start + gain < 1
+    kg = float(max(0, start - 1 + gain / 3))
+
+    def schedule(slots, ramp=True):
+        return _trace_schedule(
+            mode,
+            clock,
+            1,
+            cross,
+            stop,
+            drag=drag,
+            initial=(1, 0.0) if ramp else None,
+            slots=slots,
+        )
+
+    slots = int(mode == "resolved" and kg > 0)
+    surf = schedule(slots)
+    assert surf.emitted.item() == kg
+    assert len(surf.records) == slots
+    if slots:
+        with pytest.raises(ValueError, match="capacity"):
+            schedule(0)
+    if offset < 0:
+        assert schedule(slots, False).emitted.item() == float(start - 1 + gain)
+    else:
+        # The original constant polynomial returns Python 0.0 and cannot
+        # divide it by this integer square. Retain that rejection.
+        with pytest.raises(ValueError, match="memoryless shear"):
+            schedule(1, False)
+
+
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+def test_memoryless_oblique_tail(mode):
+    """Integrate k t² − 1 from the irrational crossing 1/√k to the peak."""
+    cross = 2.0**-20
+    with localcontext() as context:
+        context.prec = 120
+        k = 1 + Decimal(cross) ** 2
+        first = k / 3 - 1 + 2 / (3 * k.sqrt())
+        stock = float(np.nextafter(float(first), np.inf))
+        tail = float(Decimal(stock) - first)
+    surf = _trace_schedule(
+        mode, np.float64, 1, cross, 1, stock=stock, initial=(0, 0), frames=2
+    )
+    np.testing.assert_array_equal(surf.emitted[:, 0, 0], [float(first), tail])
+    np.testing.assert_array_equal(surf.remaining[:, 0, 0], [stock, tail, 0])
+    assert len(surf.records) == (2 if mode == "resolved" else 0)
+
+
+@pytest.mark.parametrize("side", [-1, 0, 1])
+def test_memoryless_doubled_drag_admission(side):
+    """Two squared components sum to 2⁻¹⁰²³. Only wide winds admit 2 Cd."""
+    speed = 2.0**-512
+
+    def schedule(clock):
+        return _trace_schedule(
+            "resolved",
+            clock,
+            speed,
+            speed,
+            1.0,
+            drag=2**1023 + side,
+            coefficient=2.0**1023,
+            slots=int(side > 0),
+        )
+
+    with pytest.raises(ValueError, match="memoryless shear"):
+        schedule(np.float64)
+    if np.finfo(np.longdouble).maxexp > 1024:
+        surf = schedule(np.longdouble)
+        assert surf.emitted.item() == max(0, side)
+        assert len(surf.records) == int(side > 0)
 
 
 @pytest.mark.parametrize("mode", ["binned", "resolved"])
