@@ -136,23 +136,49 @@
         "_excess_integral": {"status": "reviewed", "reason": "Keep the existing memoryless shear calculation."}
       }
     },
+    "_contact_integral": {
+      "decisions": [
+        {"branch": "equal levels", "status": "mapped", "scope": "coupling.emission.excess", "reason": "Equal start and stop levels integrate the positive excess without hysteresis."}
+      ],
+      "calls": {
+        "_binary_fraction": {"status": "reviewed", "reason": "Preserve integer and floating drag and threshold values before exact contact calculations."},
+        "_motion_step": {"status": "reviewed", "reason": "Use equal start and stop thresholds to integrate memoryless excess at a rounded contact."},
+        "map": {"status": "reviewed", "reason": "Convert each wind component to its exact binary fraction."},
+        "sum": {"status": "reviewed", "reason": "Determine whether the starting wind exceeds the threshold."},
+        "tuple": {"status": "reviewed", "reason": "Pair the two exact wind components for each endpoint."}
+      }
+    },
+    "_near_peak": {
+      "decisions": [
+        {"branch": "peak speed", "status": "no-independent-claim", "reason": "Select exact threshold decisions when rounding could hide a small positive integral or create a spurious one."}
+      ],
+      "calls": {
+        "abs": {"status": "reviewed", "reason": "Measure distance to the threshold from either side."},
+        "float": {"status": "reviewed", "reason": "Compare with the Python float range."},
+        "isinstance": {"status": "reviewed", "reason": "Identify integer drag and threshold inputs."},
+        "max": {"status": "reviewed", "reason": "Select the coarser precision and the larger endpoint speed."},
+        "np.errstate": {"status": "reviewed", "reason": "Keep the endpoint probe independent of the caller’s range policy."},
+        "np.finfo": {"status": "reviewed", "reason": "Read the working precision and float64 range."},
+        "np.hypot": {"status": "reviewed", "reason": "Estimate the endpoint speed without first squaring the components."},
+        "np.longdouble": {"status": "reviewed", "reason": "Use the widest available NumPy floating type for the contact probe."},
+        "np.sqrt": {"status": "reviewed", "reason": "Scale the peak wind speed by the square root of drag."},
+        "sqrt": {"status": "reviewed", "reason": "Select the relative margin where subtraction loses about half the working precision."}
+      }
+    },
     "_excess_integral": {
       "decisions": [
         {"branch": "narrow winds", "status": "no-independent-claim", "reason": "Check drag and squared threshold before scalar conversion. Retry range errors through normalization in float64. Preserve narrow rounding when an underflowing correction leaves a normal integral."}
       ],
       "calls": {
         "FloatingPointError": {"status": "reviewed", "reason": "Select the float64 retry before a scalar conversion silently loses range."},
-        "_binary_fraction": {"status": "reviewed", "reason": "Preserve integer and floating drag and threshold values before exact contact calculations."},
+        "_contact_integral": {"status": "reviewed", "reason": "Evaluate positive excess from the represented inputs when the peak or a retried endpoint is near threshold."},
         "_integrate_shear": {"status": "reviewed", "reason": "Evaluate the existing linear-wind shear integral at the selected precision."},
-        "_motion_step": {"status": "reviewed", "reason": "Use equal start and stop thresholds to integrate memoryless excess at a rounded contact."},
+        "_near_peak": {"status": "reviewed", "reason": "Select the exact calculation near the peak of a linear wind segment."},
         "_shear_quadratic": {"status": "reviewed", "reason": "Form the polynomial at the same precision as the integration."},
-        "abs": {"status": "reviewed", "reason": "Check the distance to the squared threshold from either side."},
+        "abs": {"status": "reviewed", "reason": "Measure distance to the threshold from either side."},
         "float": {"status": "reviewed", "reason": "Compare scalar factors with the wind dtype limits."},
-        "map": {"status": "reviewed", "reason": "Convert each wind component to its exact binary fraction."},
-        "np.errstate": {"status": "reviewed", "reason": "Detect range loss in narrow arithmetic and isolate endpoint comparisons from the caller's error policy during the float64 retry."},
+        "np.errstate": {"status": "reviewed", "reason": "Detect range loss during narrow integration and isolate endpoint probes from the caller’s error policy."},
         "np.finfo": {"status": "reviewed", "reason": "Read the normal range for shear factors and integrated excess."},
-        "sum": {"status": "reviewed", "reason": "Determine whether the starting wind exceeds the threshold."},
-        "tuple": {"status": "reviewed", "reason": "Pair the two exact wind components for each endpoint."},
         "u0.astype": {"status": "reviewed", "reason": "Widen the starting wind before taking the difference."},
         "u1.astype": {"status": "reviewed", "reason": "Widen the ending wind before taking the difference."},
         "ulp": {"status": "reviewed", "reason": "Bound the rounding uncertainty for selecting exact contact evaluation on narrow retries."}

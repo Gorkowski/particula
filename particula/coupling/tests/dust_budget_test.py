@@ -1,5 +1,7 @@
 """Synthetic dry dust budgets over uneven terrain and in native discrete boxes."""
 
+from fractions import Fraction
+
 import numpy as np
 import pytest
 from numpy.testing import assert_allclose, assert_array_equal
@@ -21,6 +23,9 @@ from particula.particles.particle_data import ParticleData
 # Short products, squared speeds, and differences of comparable float64
 # values. Require exact zeros even beside large represented counts.
 RTOL = 32 * np.finfo(float).eps
+# The represented drag is slightly above 1/100. At 5 m/s and a
+# 0.5 m/s threshold the slope emits this much coarse dust in µg/m²/s.
+TRACE_FLUX = 2 * float(Fraction(0.01) * 100 - 1)
 GRID = FlowGrid(
     (2, 1, 2),
     ((0, 6), (0, 2), (0, 10)),
@@ -143,13 +148,16 @@ def test_erosion_exhausts_only_the_local_class():
 
     Particula (2026), integrating a gust and depleting the bed
     https://github.com/uncscode/particula/blob/bda6d7de31df9a12675672de8ebcb9ee669cae34/docs/theory/dynamics/surface-emission.md#integrating-a-gust-and-depleting-the-bed
-    In µg/m²/s the fine and coarse fluxes are (3, 0) on the slope
+    In µg/m²/s the fine and coarse fluxes are (3, TRACE_FLUX) on the slope
     and (15, 6) at the top. Multiply by 7, 2 and 3 m² and then by
     2 or 3 s. The toe exhausts first, both top classes during interval two.
     """
     _, _, source = _source()
     emitted = np.array(
-        [[[35, 0], [12, 0], [90, 36]], [[0, 0], [18, 0], [30, 36]]]
+        [
+            [[35, 14 * TRACE_FLUX], [12, 4 * TRACE_FLUX], [90, 36]],
+            [[0, 21 * TRACE_FLUX], [18, 6 * TRACE_FLUX], [30, 36]],
+        ]
     )
     bed = np.array(
         [
@@ -170,14 +178,16 @@ def test_shared_cell_receives_both_patches_in_named_bins():
     A 1 µm radius sphere at 1500 kg/m³ weighs 2π × 10⁻¹⁵ kg.
     Four times the radius and 1.5 times the density give 96 times
     this mass. In interval one the shared cell receives 35 + 12 µg
-    fine, the top 90 µg fine and 36 µg coarse. Split by mass fraction.
+    fine plus trace coarse dust from 9 m² over 2 s. The top receives
+    90 µg fine and 36 µg coarse. Split by mass fraction.
     """
     _, _, source = _source()
+    trace = 18 * TRACE_FLUX
     field = source.field_increment(0, LAYOUT, 4)
     assert_array_equal(field[:, :2], 0)
     assert_allclose(
         field[:, 2:4],
-        np.array([[0, 47], [0, 0], [36 / 96, 90], [0, 0]])
+        np.array([[trace / 96, 47], [0, 0], [36 / 96, 90], [0, 0]])
         * (1e6 / (2 * np.pi)),
         rtol=RTOL,
         atol=0,
@@ -186,7 +196,7 @@ def test_shared_cell_receives_both_patches_in_named_bins():
         field[:, 4:],
         np.array(
             [
-                [0, 0, 0, 35.25, 11.75, 0],
+                [0.2 * trace, 0.5 * trace, 0.3 * trace, 35.25, 11.75, 0],
                 [0] * 6,
                 [7.2, 18, 10.8, 67.5, 22.5, 0],
                 [0] * 6,
@@ -197,7 +207,7 @@ def test_shared_cell_receives_both_patches_in_named_bins():
         atol=0,
     )
 
-    # After the toe is depleted only the edge feeds cell 0 (18 µg fine).
+    # Only the edge still supplies fine dust to cell 0 (18 µg).
     second = source.field_increment(1, LAYOUT, 4)
     assert_allclose(second[0, 3], 18e-9 / (2e-15 * np.pi), rtol=RTOL, atol=0)
     assert_allclose(second[0, 7:], [13.5e-9, 4.5e-9, 0], rtol=RTOL, atol=0)
@@ -218,9 +228,13 @@ def test_resolved_releases_keep_grain_properties_and_launch_interval():
     expected = [
         (0, "0", 1, 35),
         (0, "0", 1, 12),
+        (0, "0", 4, 14 * TRACE_FLUX),
+        (0, "0", 4, 4 * TRACE_FLUX),
         (0, "2", 1, 90),
         (0, "2", 4, 36),
         (1, "0", 1, 18),
+        (1, "0", 4, 21 * TRACE_FLUX),
+        (1, "0", 4, 6 * TRACE_FLUX),
         (1, "2", 1, 30),
         (1, "2", 4, 36),
     ]

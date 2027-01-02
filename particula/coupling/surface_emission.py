@@ -181,8 +181,47 @@ def _memoryless_integral(left, right, threshold, drag):
         ) from exc
 
 
+def _contact_integral(u0, u1, threshold, cd, *, preserve_range):
+    """Use equal start and stop levels for the memoryless flux law."""
+    left = tuple(map(_binary_fraction, u0))
+    right = tuple(map(_binary_fraction, u1))
+    level = _binary_fraction(threshold) ** 2
+    drag = _binary_fraction(cd)
+    moving = drag * sum(v * v for v in left) > level
+    return _motion_step(
+        left, right, level, level, drag, moving, preserve_range=preserve_range
+    )[0]
+
+
+def _near_peak(u0, u1, threshold, cd):
+    """Select exact contact arithmetic when the peak is near threshold."""
+    # Leave oversized integer coefficients on the original path. Whether
+    # they convert successfully depends on both wind and drag precision.
+    largest = float(np.finfo(float).max)
+    if isinstance(threshold, int) and threshold**2 > largest:
+        return False
+    if isinstance(cd, int) and 2 * cd > largest and u0.dtype.itemsize <= 8:
+        return False
+
+    # Squared linear wind is convex. Only a peak at an endpoint can
+    # put the entire positive part at risk of cancellation. Switch to
+    # exact contact decisions before subtraction loses half the bits.
+    # Allow for a float64 threshold square even on a wider wind clock.
+    dtype = u0.dtype if u0.dtype.kind == "f" else float
+    margin = sqrt(max(np.finfo(dtype).eps, np.finfo(float).eps))
+    with np.errstate(under="ignore", over="ignore"):
+        peak = max(
+            np.hypot(*u0, dtype=np.longdouble),
+            np.hypot(*u1, dtype=np.longdouble),
+        ) * np.sqrt(np.longdouble(cd))
+        return abs(peak - threshold) <= margin * np.longdouble(threshold)
+
+
 def _excess_integral(u0, u1, threshold, cd):
     """Integrate positive normalized excess shear over unit linear-wind time."""
+    if _near_peak(u0, u1, threshold, cd):
+        return _contact_integral(u0, u1, threshold, cd, preserve_range=True)
+
     if u0.dtype.kind == "f" and u0.dtype.itemsize < 8:
         limits = np.finfo(u0.dtype)
         tiny, largest = float(limits.tiny), float(limits.max)
@@ -223,14 +262,9 @@ def _excess_integral(u0, u1, threshold, cd):
                     or abs(cd * (u1 @ u1) - threshold_sq) <= margin
                 )
             if near_contact:
-                # The margin only selects the exact calculation. Equal
-                # start and stop thresholds give the memoryless law.
-                left = tuple(map(_binary_fraction, u0))
-                right = tuple(map(_binary_fraction, u1))
-                level = _binary_fraction(threshold) ** 2
-                drag = _binary_fraction(cd)
-                moving = drag * sum(v * v for v in left) > level
-                return _motion_step(left, right, level, level, drag, moving)[0]
+                return _contact_integral(
+                    u0, u1, threshold, cd, preserve_range=False
+                )
     return (
         _integrate_shear(_shear_quadratic(u0, u1, threshold, cd)) / threshold**2
     )
@@ -784,6 +818,12 @@ class SurfaceEmission:
     starting at a different precision samples its own wind there. If the
     squared speed overflows or underflows in float16 or float32, the
     diagnostic uses float64 for that patch.
+
+    For memoryless patches, if the peak friction velocity of a linear
+    segment is near threshold, the schedule checks the original binary
+    inputs for positive excess. Exact equality releases nothing. A small
+    perpendicular wind can still require a resolved slot even when the
+    displayed speed equals the threshold.
 
     For custom float16 or float32 winds, the memoryless flux calculation
     retries in float64 when a shear factor or intermediate loses range.

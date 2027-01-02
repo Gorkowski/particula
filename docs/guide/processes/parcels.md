@@ -1228,6 +1228,21 @@ The `friction_velocity` diagnostic shows the ending frame's sample at a
 shared time. Each positive release per interval, patch and class needs
 one resolved slot, even if only a trace of dust remains.
 
+For a patch without a start threshold, check `emitted` before deciding
+how many slots to reserve. If the peak friction velocity of a linear
+wind segment is near the class threshold, the schedule compares squared
+speeds using the supplied binary wind components, drag and threshold.
+At unit drag, a steady eastward wind exactly at threshold releases
+nothing. Adding even a small northward wind can give positive excess
+while the displayed speed stays the same. Decimal inputs matter too.
+For example, the float64 value of `0.01` is slightly above 1/100, so
+a 5 m/s wind with that drag just exceeds a 0.5 m/s threshold.
+
+The peak check uses a relative margin of $\sqrt{\epsilon}$ around
+the threshold, with the larger machine epsilon of the wind samples
+and float64. This margin only selects the calculation. Even inside it,
+any positive release that survives mass rounding needs a resolved slot.
+
 If a custom wind provider returns float16 or float32 samples, the
 memoryless flux calculation can lose range while computing shear.
 It retries affected intervals in float64 and checks threshold contact
@@ -1272,10 +1287,12 @@ elapsed time. Irrational crossing roots still use a rounded factor.
 Check the released kg and slot count even if motion begins just before
 the frame ends.
 
-In a mixed schedule, each memoryless patch still uses the wind samples'
-arithmetic for its shear calculation. If converting an integer such as
-twice the drag or the squared class threshold overflows, construction
-raises `ValueError` for the entire schedule.
+Away from threshold and range retries, memoryless patches use the wind
+samples' arithmetic for shear. The peak check leaves integer threshold
+squares above the float64 range to that calculation, as well as doubled
+integer drag above that range for float64 or narrower winds. If integer
+conversion overflows, construction raises `ValueError` for the entire
+schedule.
 
 Rebuild from the original thresholds and drag before restoring an older
 checkpoint. A previously rounded start can change the schedule identifier

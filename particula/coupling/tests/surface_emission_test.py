@@ -2449,10 +2449,170 @@ class _ClockWind(SpatialFlow):
         return np.tile(row, (len(xyz), 1))
 
 
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+@pytest.mark.parametrize("clock", [np.float64, np.longdouble])
+@pytest.mark.parametrize(
+    "east,north,drag,stop",
+    [
+        (0.7, 0, 1.0, 0.7),
+        (-0.7, 0, np.float64(1), np.float64(0.7)),
+        (np.nextafter(0.7, 0), 0, 1, 0.7),
+        (np.nextafter(0.7, 1), 0, 1, 0.7),
+        (1 + 3 * 2.0**-28, 2.0**-28, 1.0, 1 + 3 * 2.0**-28),
+        (-1 - 3 * 2.0**-28, -(2.0**-28), 1.0, 1 + 3 * 2.0**-28),
+        (3, -4, 4, 10),
+        (2.0**55, 0, 1, 2**55 - 1),
+        (2.0**55, 0, 1, np.uint64(2**55 + 1)),
+        (1, 0, np.int64(2**60 + 1), 2**30),
+        (1, 2.0**-31, 2**60 - 1, 2**30),
+        (1, 0, np.longdouble(1) + 2.0**-60, 1),
+        (1, 0, 1, np.longdouble(1) - 2.0**-60),
+        (np.longdouble(1) + 2.0**-60, 0, 1, 1),
+    ],
+)
+def test_memoryless_threshold(mode, clock, east, north, drag, stop):
+    """At 1 m², 1 s and unit coefficient, excess equals the demand in kg."""
+    wind = _ClockWind()
+    wind.velocity = (east, north)
+    forcing = GridReplay.record(
+        GRID, wind, [clock(0), clock(1)], provenance="contact"
+    )
+
+    # Form the ratio from the represented samples before rounding to kg.
+    def ratio(value):
+        if isinstance(value, np.integer):
+            return Fraction(int(value))
+        return Fraction(*value.as_integer_ratio())
+
+    x, y = (ratio(clock(v)) for v in wind.velocity)
+    cd, level = ratio(drag), ratio(stop)
+    kg = float(max(0, cd * (x**2 + y**2) / level**2 - 1))
+
+    def schedule(slots):
+        return SurfaceEmission(
+            forcing,
+            wind,
+            [BedPatch("bed", 0, 1.0, (1.0,))],
+            [replace(CLASSES[0], threshold=stop)],
+            LAYOUT.materials,
+            reference_height=1.0,
+            ejection_height=0.25,
+            drag_coefficient=drag,
+            representation=mode,
+            capacity=slots,
+        )
+
+    slots = int(mode == "resolved" and kg > 0)
+    surf = schedule(slots)
+    assert surf.moving is None
+    assert surf.emitted.item() == kg
+    np.testing.assert_array_equal(surf.remaining[:, 0, 0], [1, 1 - kg])
+    assert surf.records.shape == (slots, 3)
+    if slots:
+        np.testing.assert_array_equal(surf.records, [[0, 0, 0]])
+        with pytest.raises(ValueError, match="capacity"):
+            schedule(0)
+
+
+@pytest.mark.parametrize(
+    "dtype", [np.float16, np.float32, np.float64, np.longdouble]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_memoryless_contact_ramp(dtype, reverse):
+    """A crosswind ramp adds ∫(v t)² dt = v²/3 at unit eastward speed."""
+
+    class Ramp(SpatialFlow):
+        def sample(self, xyz, time, *, device="cpu"):
+            t = 1 - time if reverse else time
+            row = np.array([1, t * cross, 0, 290, 5e4, 0.005], dtype=dtype)
+            return np.tile(row, (len(xyz), 1))
+
+    cross = 2.0 ** (-(np.finfo(dtype).nmant // 2) - 2)
+    forcing, _ = setup([0, 0], [0, 1])
+    surf = source(
+        forcing,
+        Ramp(),
+        "resolved",
+        patches=[BedPatch("bed", 0, 1.0, (1.0,))],
+        classes=[CLASSES[0]],
+        capacity=1,
+    )
+    assert surf.emitted.item() == cross**2 / 3
+    np.testing.assert_array_equal(surf.records, [[0, 0, 0]])
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "peak", [np.nextafter(1.0, 0), 1.0, np.nextafter(1.0, 2)]
+)
+def test_memoryless_brief_crossing(reverse, peak):
+    """Integrate (u² - 1) du / peak from unit speed to the peak."""
+    speeds = [0.0, peak]
+    if reverse:
+        speeds.reverse()
+    forcing, flow = setup(speeds, [0, 1])
+    excess = max(0, Fraction(peak) - 1)
+    kg = float((excess**2 + excess**3 / 3) / Fraction(peak))
+    surf = source(
+        forcing,
+        flow,
+        "resolved",
+        patches=[BedPatch("bed", 0, 1.0, (1.0,))],
+        classes=[CLASSES[0]],
+        capacity=int(kg > 0),
+    )
+    np.testing.assert_allclose(surf.emitted, kg, atol=0, rtol=3e-16)
+    assert len(surf.records) == int(kg > 0)
+
+
+@pytest.mark.parametrize("mode", ["binned", "resolved"])
+def test_memoryless_trace_restart(mode, tmp_path):
+    """The rounded speed hides a release that must bind the checkpoint."""
+    forcing, _ = setup([0, 0, 0], [0, 1, 2])
+    wind = _ClockWind()
+
+    def fresh(cross):
+        wind.velocity = (1.0, cross)
+        surf = source(
+            forcing,
+            wind,
+            mode,
+            patches=[BedPatch("bed", 0, 1.0, (1.0,))],
+            classes=[CLASSES[0]],
+        )
+        np.testing.assert_array_equal(surf.friction_velocity, 1.0)
+        return GridRun(
+            forcing, LAYOUT, np.zeros((1, LAYOUT.width)), surface=surf
+        )
+
+    path = tmp_path / "trace.npz"
+    # A zero-release schedule reproduces the previous rounded result.
+    stale = fresh(0)
+    stale.advance()
+    stale.checkpoint(path)
+    run = fresh(2.0**-31)
+    assert run.surface.identity != stale.surface.identity
+    before = run.snapshot()
+    with pytest.raises(ValueError, match="configuration"):
+        run.restore(path)
+    for name, value in run.snapshot().items():
+        np.testing.assert_array_equal(value, before[name])
+    run.advance()
+    run.checkpoint(path)
+    clone = fresh(2.0**-31)
+    assert clone.surface.identity == run.surface.identity
+    clone.restore(path)
+    run.advance()
+    clone.advance()
+    assert clone.budget()["surface_emitted_kg"].item() == 2.0**-61
+    for name, value in run.snapshot().items():
+        np.testing.assert_array_equal(value, clone.snapshot()[name])
+
+
 @pytest.mark.parametrize("motion", [False, True])
 @pytest.mark.parametrize("wide_end", [False, True])
 def test_wind_precision_is_local_to_the_frame(wide_end, motion, tmp_path):
-    """Wind squared is 1 + 2⁻⁶², resolvable in wide or exact arithmetic."""
+    """The crosswind contributes 2⁻⁶² on either clock, even in isolation."""
     if np.finfo(np.longdouble).nmant < 63:
         pytest.skip("requires extended precision")
     flow = _ClockWind()
@@ -2472,7 +2632,7 @@ def test_wind_precision_is_local_to_the_frame(wide_end, motion, tmp_path):
         )
 
     prefix, suffix, joined = map(schedule, (first, last, both))
-    expected = [2.0**-64 if wide_end or motion else 0, 2.0**-64]
+    expected = [2.0**-64, 2.0**-64]
     np.testing.assert_array_equal(joined.emitted[:, 0, 0], expected)
     np.testing.assert_array_equal(
         joined.emitted, np.concatenate([prefix.emitted, suffix.emitted])
@@ -3274,7 +3434,8 @@ def test_motion_range_extended_drag_and_stop():
         assert empty.remaining[-1].item() == 0.0
 
 
-def test_motion_range_small_constant_excess():
+@pytest.mark.parametrize("start", [None, 1.0])
+def test_small_constant_excess(start):
     """A perpendicular component can matter after physical scaling."""
     wind = _ClockWind()
     wind.velocity = (1.0, 2.0**-600)
@@ -3283,7 +3444,7 @@ def test_motion_range_small_constant_excess():
         forcing,
         wind,
         "resolved",
-        patches=[BedPatch("bed", 0, 1.0, (4.0,), 1.0)],
+        patches=[BedPatch("bed", 0, 1.0, (4.0,), start)],
         classes=[replace(CLASSES[0], coefficient=2.0**1020)],
     )
     assert surf.emitted.item() == 2.0**-180
@@ -3295,9 +3456,10 @@ def test_motion_range_small_constant_excess():
     [
         (0.0, 2**1023, 0.5, 0.7, 0.0),
         (2.0**-512, 2**1023, 0.5, 0.7, 1.0),
+        (2.0**-512, 2**1023, np.sqrt(0.5), 1.0, 0.0),
         (1.0, 1.0, 2**512, 2**513, 0.0),
     ],
-    ids=["calm", "moving", "large-stop"],
+    ids=["calm", "moving", "near-stop", "large-stop"],
 )
 def test_motion_range_memoryless_limits(speed, drag, stop, start, kg):
     """An unsupported memoryless patch rejects the whole mixed schedule."""
@@ -3331,6 +3493,19 @@ def test_motion_range_memoryless_limits(speed, drag, stop, start, kg):
         mixed = schedule(plain, motion, cd=drag // 2)
         assert not mixed.moving.any()
         assert not mixed.emitted.any()
+
+
+def test_memoryless_large_integer_stop_with_wide_drag():
+    """Wide drag can keep an integer threshold square above float64 range."""
+    info = np.finfo(np.longdouble)
+    if info.maxexp <= 1026 or info.nmant < 63:
+        pytest.skip("requires extended precision and range")
+    stop = 2**513 - 2**482
+    _, surf = _steady_sand(
+        "resolved", float, 1.0, np.longdouble(2) ** 1026, None, stop=stop
+    )
+    assert surf.emitted.item() == float(Fraction(2**1026, stop**2) - 1)
+    np.testing.assert_array_equal(surf.records, [[0, 0, 0]])
 
 
 def test_motion_range_native_wide_start():
