@@ -6656,6 +6656,181 @@ def test_periodic_post_wrap_side_before_seam(
 
 
 @pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("wrap", [False, True])
+def test_periodic_post_wrap_blocked_turn(
+    trace, device, bounded_crossings, start, wrap
+):
+    """A blocked y transfer can follow x unless z exposes a strip first."""
+    u = math.ulp(1.0)
+    boxes = {
+        "a": ((0, 0, 0), (1, 1, 1)),
+        "b": ((0, 1, 0), (1, 2, 1)),
+    }
+    walls = {
+        ("b", 1, 1): "periodic",
+        ("b", 2, 1): "open",
+        ("e", 0, 1): "deposit",
+    }
+    if wrap:
+        boxes["e"] = ((1, 0, 0), (2, 1, 4 * u))
+        walls["a", 2, 1] = "periodic"
+    else:
+        boxes["e"] = ((1, 1, 0), (2, 2, 1))
+    cluster = _motion_cluster(trace, boxes)
+    p = replace(
+        tracer(
+            "p",
+            "a",
+            (0.875 - 2 * u, 0.875 - 8 * u, 0.875 - 4 * u if wrap else 0.5),
+        ),
+        radius=1e-7,
+    )
+    rb = replace(
+        p, id="rb", cell="b", position=(0.25, 1.5, 0.875 - 2 * u), count=7
+    )
+    r = replace(
+        p,
+        id="r",
+        cell="e",
+        position=(1.4375, 0.5, 2 * u) if wrap else (1.4375, 1.5, 0.5),
+        charge=3,
+    )
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    # rb leaves on z before the proposed y transfer. While y waits,
+    # x can retain and the earlier z wrap can reach e directly.
+    opts = dict(
+        device=device,
+        boundaries=walls,
+        air_velocity={
+            "a": (1, 1, 1 + slip if wrap else slip),
+            "b": (0 if wrap else 4, 0, 1 + slip),
+            "e": (1, 0, slip),
+        },
+    )
+    state = MotionState(start, (p, rb, r))
+    saved = repr(state)
+    with pytest.raises(ValueError, match="capacity"):
+        advance_motion(cluster, state, duration=0.75, capacity=1, **opts)
+    assert repr(state) == saved
+    for end in (0.5, 0.75):
+        bounded_crossings.clear()
+        out = advance_motion(cluster, state, duration=end, capacity=2, **opts)
+        assert out.time == start + end
+        assert [e.destination for e in out.events if e.particle == "p"] == [
+            "a",
+            "a" if wrap else "b",
+            "e",
+        ]
+        if end == 0.5:
+            assert (
+                replace(r, position=(1.9375, *r.position[1:])) in out.particles
+            )
+        else:
+            assert [
+                (e.kind, e.record) for e in out.events if e.particle == "r"
+            ] == [("deposit", replace(r, position=(2, *r.position[1:])))]
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+@pytest.mark.parametrize("wide_cell", [False, True])
+def test_periodic_post_wrap_endpoint_strip(
+    trace, device, bounded_crossings, start, wide_cell
+):
+    """An admitted x retain can expose a strip on y before the endpoint."""
+    u = math.ulp(1.0)
+    p = replace(
+        tracer("p", "a", (0.75 - 4 * u, 0.75 + 4 * u, 0.5)), radius=3.3e-7
+    )
+    r = replace(
+        p, id="r", cell="e", position=(1.75 - 15 * u, 2 * u, 0.5), count=9
+    )
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    boxes = {"a": ((0, 0, 0), (1, 1, 1)), "e": ((1, 0, 0), (2, 4 * u, 1))}
+    wind = {"a": (1, 1, slip), "e": (1, 0, slip)}
+    cuts = (0.25,)
+    if wide_cell:
+        # r enters e at +1.75 s and reaches the outlet at +2.125 s.
+        # p needs its slot 20 spacings before that outlet.
+        boxes = {
+            "a": ((-2, -1, 0), (1, 1, 1)),
+            "e": ((1, -1, 0), (2.5, -1 + 8 * u, 1)),
+            "d": ((1, -1, -2), (2.5, -1 + 8 * u, 0)),
+        }
+        wind.update(e=(4, 0, slip), d=(0, 0, 1 + slip))
+        p = replace(p, position=(-1.125 - 4 * u, 0.875 + 20 * u, 0.5))
+        r = replace(r, cell="d", position=(1, -1 + 4 * u, -1.75))
+        cuts = (2.125, 2.25)
+    opts = dict(
+        device=device,
+        boundaries={("a", 1, 1): "periodic", ("e", 0, 1): "deposit"},
+        air_velocity=wind,
+    )
+    cluster = _motion_cluster(trace, boxes)
+    state = MotionState(start, (p, r))
+    for end in cuts:
+        bounded_crossings.clear()
+        saved = repr(state)
+        with pytest.raises(ValueError, match="capacity"):
+            advance_motion(cluster, state, duration=end, capacity=1, **opts)
+        assert repr(state) == saved
+        bounded_crossings.clear()
+        out = advance_motion(cluster, state, duration=end, capacity=2, **opts)
+        assert out.time == start + end
+        # The two-metre cell also wraps at +0.125 s minus 20 spacings.
+        first = ["periodic"] if wide_cell else []
+        assert [e.kind for e in out.events if e.particle == "p"] == (
+            first + ["retain", "periodic", "cross"]
+        )
+        assert next(row for row in out.particles if row.id == "p").cell == "e"
+        if not wide_cell:
+            assert (
+                replace(r, position=(2 - 15 * u, 2 * u, 0.5)) in out.particles
+            )
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
+def test_periodic_post_wrap_slide_rounding(
+    trace, device, bounded_crossings, start
+):
+    """An actual slide can round onto an ordinary float64 checkpoint."""
+    u = math.ulp(1.0)
+    p = tracer("p", "a", (0.75 + 8 * u, 0.75 + 4 * u, 0.5))
+    slip = get_particle_settling_velocity_via_system_state(
+        p.radius, p.density, 288.15, 101325.0
+    )
+    for offset, clock in product((0.001, 0.0625), (float, np.longdouble)):
+        boxes = {
+            "a": ((0, 0, 0), (1, 1, 1)),
+            "e": ((1, offset, 0), (2, offset + 8 * u, 1)),
+        }
+        bounded_crossings.clear()
+        out = advance_motion(
+            _motion_cluster(trace, boxes),
+            MotionState(start, (p,)),
+            duration=clock(0.25),
+            capacity=1,
+            device=device,
+            boundaries={("a", 1, 1): "periodic"},
+            air_velocity={"a": (1, 1, slip), "e": (1, 0, slip)},
+        )
+        enters = start > 0 and offset == 0.001 and clock is float
+        assert [e.kind for e in out.events] == (
+            ["retain", "periodic"] + (["cross"] if enters else [])
+        )
+        assert out.particles == (
+            replace(
+                p,
+                cell="e" if enters else "a",
+                position=(1, offset if enters else 4 * u, 0.5),
+            ),
+        )
+
+
+@pytest.mark.parametrize("start", [0.0, 2.0**47, 2.0**48])
 @pytest.mark.parametrize("early", [False, True])
 def test_periodic_post_wrap_corner_branch(
     trace, device, bounded_crossings, start, early

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import heapq
 import json
@@ -2535,7 +2536,7 @@ def _dependent_entries(
             axis = a
             origin = [entry] * 3, start
             relative = None
-        elif cell in downstream and i in periodic_rows and entry <= endpoint:
+        elif cell in downstream and i in periodic_rows:
             # Retaining or wrapping into the same cell does not free
             # its slot. Keep the original flight through that contact
             # so the next receiver still sees the competing arrival.
@@ -2550,10 +2551,13 @@ def _dependent_entries(
             relative = velocity[i]
         else:
             continue
+        # A slot conflict can delay one of the grouped axes. Bind the
+        # flight here and project it once its eligible contacts are known.
         routes[i, axis] = (
             a,
             entry,
-            _turn_targets(
+            functools.partial(
+                _turn_targets,
                 key,
                 dst,
                 origin,
@@ -2592,6 +2596,7 @@ def _turn_targets(
     boxes,
     policies,
     batch=None,
+    cutoff=None,
 ):
     """Find arrival times along the directed approach to a competing slot."""
     air, mesh, settling, patches, blocked = projection
@@ -2622,6 +2627,7 @@ def _turn_targets(
             patches,
             held,
             batch,
+            cutoff,
         )
         if move is None:
             break
@@ -2634,6 +2640,7 @@ def _turn_targets(
         cell = dst
         relative = None
         batch = None
+        cutoff = None
         held = []
         origin = [entry] * 3, start
     return reached
@@ -2645,7 +2652,9 @@ def _turn_contacts(cell, relative, origin, boxes, endpoint, batch):
     for axis, face in sorted(_moving_faces(cell, relative).items()):
         side = int(face[2] > 0)
         hit = _face_time(origin, axis, boxes[cell][side, axis], relative[axis])
-        if hit <= endpoint:
+        # A retain admitted with a wrap can expose a strip at the
+        # landing even if the wall's own time lies just past the cut.
+        if hit <= endpoint or (batch is not None and axis in batch):
             contacts.append((hit, axis, face))
     # As in _cross_faces, only the first admitted axis commits. After
     # a retain the other axes keep their flight origins. Recheck them
@@ -2679,9 +2688,14 @@ def _next_turn(
     patches,
     held=(),
     batch=None,
+    cutoff=None,
 ):
     """Locate the first change of cell from a proposed landing."""
     contacts = _turn_contacts(cell, relative, origin, boxes, endpoint, batch)
+    if cutoff is not None:
+        # Only earlier hits can commit while the transfer waits. It
+        # can still follow them if no intervening opening takes priority.
+        contacts.sort(key=lambda contact: contact[0] >= cutoff)
     # A retained normal or a self-wrap leaves the tangential flight
     # intact. Until the first actual change of cell, either can still
     # reach an opening on a later slide or return to the same face.
@@ -2698,6 +2712,10 @@ def _next_turn(
         dst, landing, kind = _face_rule(
             cluster, cell, axis, face[2], start, boxes, policies, validate=False
         )
+        # Only the wall can carry over from the admitted batch. A
+        # projected transfer or wrap still needs time to reach the face.
+        if hit > endpoint and kind != "retain":
+            continue
         if dst != cell:
             start[axis] = landing
             transfer = face, dst, hit, start
@@ -2998,7 +3016,7 @@ def _order_transfers(
     _earlier_releases(
         transfers, entries, departures, waiting, endpoint, releases, starts
     )
-    turns = _downstream_turns(routes, transfers, options, entries)
+    turns = _downstream_turns(routes, transfers, options, entries, waiting)
     provisional = set()
     if turns:
         before = set(waiting)
@@ -3029,19 +3047,27 @@ def _turn_releases(departures, entries, turns, windows, waiting):
                 waiting.setdefault(i, at)
 
 
-def _downstream_turns(routes, transfers, options, entries):
+def _downstream_turns(routes, transfers, options, entries, waiting):
     """Keep the earliest unresolved turn and the first reachable arrival."""
     # Recompute from the selected axes when a blocked transfer
     # exposes a different route. An unused alternative cannot compete.
     turns = {}
-    for (i, axis), (_, turn, route) in routes.items():
+    continuing = {
+        i: project(cutoff=waiting.get(i))
+        for (i, axis), (_, _, project) in routes.items()
+        if axis is None
+    }
+    for (i, axis), (_, turn, project) in routes.items():
         # Commit the lowest axis first. A wall or wrap on that
         # axis may reach an opening before a higher-axis outlet.
         chosen = transfers[i][0] if i in transfers else None
         if (
             chosen is not None
             and (i, None) in routes
-            and routes[i, None][0] < chosen
+            and (
+                routes[i, None][0] < chosen
+                or (i in waiting and routes[i, None][1] < waiting[i])
+            )
             # A slot conflict can replace the transfer that the wall
             # projection followed. Use the newly selected route instead.
             and not any((i, a) in options for a in range(chosen))
@@ -3049,18 +3075,21 @@ def _downstream_turns(routes, transfers, options, entries):
             # Retention leaves the other axes in flight, including
             # any earlier transfer grouped with that wall contact.
             turn = min(turn, transfers[i][3])
-            # A relaunch after the wall can expose a new lower axis.
-            # If a competing landing can block it, the admitted route
-            # is still pending until the wall actually commits.
-            projected = next(iter(routes[i, None][2]), None)
+            # A waiting transfer already follows the surviving contacts
+            # in the projection. Otherwise, a competing landing can block
+            # a new lower axis on relaunch. Keep the admitted route
+            # pending until the wall commits in that case.
+            projected = next(iter(continuing[i]), None)
             if (
                 axis is None
+                or i in waiting
                 or projected == transfers[i][2]
                 or projected not in entries
             ):
                 chosen = None
         if axis != chosen:
             continue
+        route = continuing[i] if axis is None else project()
         for cell, arrival in route.items():
             # A later turn can arrive sooner. The resident still
             # has to wait for the first turn to be resolved.

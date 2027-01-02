@@ -790,6 +790,10 @@ way out. If a wall contact precedes a choice of two routes,
 a competing arrival can change which route wins on the next launch.
 The solver checks the slot on the selected route before releasing
 its occupant, even when the earlier projection followed another branch.
+For example, while a y transfer waits for a z exit, an earlier z
+wrap can expose a strip on the retained x wall. The parcel needs
+the slot behind that strip. If no opening intervenes, the parcel
+can still take the y transfer once the occupant leaves.
 
 Two entries can compete even when the receiving cell starts empty.
 Suppose a particle enters at +0.25 s and leaves at +0.375 s on
@@ -874,6 +878,19 @@ an earlier contact or a saved checkpoint also remains active.
 If a grouped x retain comes first in axis order, the y wrap
 can expose a narrow strip immediately, even when the unrounded
 x contact time is slightly later than the wrap.
+This also applies when the x contact belongs to the admitted batch
+but its own time lies just beyond the end of the step. The solver
+checks for openings exposed by the wrap through the end of the step.
+An opening reached later cannot reserve a slot in that projection.
+
+For an actual slide along the wall, an ordinary float64 clock
+admits an opening whose arrival rounds onto the checkpoint. For
+example, at a start time of 2⁴⁸ s, an opening 0.001 s beyond a
++0.25 s checkpoint rounds onto it. An opening 0.0625 s later
+misses it. An explicit `longdouble` duration excludes both late
+openings. The separate travel check for a periodic departure
+applies before rounding the absolute arrival time.
+
 The same axis order applies when planning a turn through that cell.
 For example, if x and y both retain before a z wrap, the return
 can expose a strip on the y wall. If a z outlet comes first and

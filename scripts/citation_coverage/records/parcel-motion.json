@@ -19,6 +19,7 @@
     "from particula.particles.properties import settling_velocity",
     "from particula.particles.properties.settling_velocity import get_particle_settling_velocity_via_system_state",
     "from pathlib import Path",
+    "import functools",
     "import hashlib",
     "import heapq",
     "import json",
@@ -1134,7 +1135,7 @@
         "set": {"status": "reviewed", "reason": "Collect candidates that end the current flight."},
         "changes.add": {"status": "reviewed", "reason": "Mark the last eligible axis for this flight."},
         "_transfer_position": {"status": "reviewed", "reason": "Recover the private landing point before computing the receiving flight."},
-        "_turn_targets": {"status": "reviewed", "reason": "Project possible slot competition using the actual receiving wind and remaining time."},
+        "functools.partial": {"status": "reviewed", "reason": "Bind the receiving flight for projection after the slot order is known."},
         "_pending_releases": {"status": "reviewed", "reason": "Identify transfers and outlets hidden behind earlier contacts."},
         "min": {"status": "reviewed", "reason": "Keep the earliest unresolved contact of the continuing flight."},
         "batches.setdefault": {"status": "reviewed", "reason": "Collect admitted contacts by particle."},
@@ -1186,6 +1187,7 @@
         "_turn_opening": {"status": "reviewed", "reason": "Compare the first later shared opening with the earliest ordinary transfer."},
         "min": {"status": "reviewed", "reason": "Allow a held wall to reach an opening when an earlier wrap resets the flight origins."},
         "_turn_contacts": {"status": "reviewed", "reason": "Resolve competing contacts in the admitted order."},
+        "contacts.sort": {"status": "reviewed", "reason": "Preserve axis order among the contacts that can proceed before a waiting transfer."},
         "max": {"status": "reviewed", "reason": "Prevent a grouped hit from preceding the wrap that reset its flight."},
         "list": {"status": "reviewed", "reason": "Copy previously held contacts before processing new hits."}
       }
@@ -1333,6 +1335,8 @@
         "min": {"status": "reviewed", "reason": "Keep the earliest unresolved contact, including a transfer grouped with a later wall hit, and the first projected arrival."},
         "turns.get": {"status": "reviewed", "reason": "Check the earliest approach seen so far."},
         "routes.items": {"status": "reviewed", "reason": "Consider each projection for a selected transfer or continuing flight."},
+        "project": {"status": "reviewed", "reason": "Follow the selected transfer or the contacts surviving a slot deferral using the receiving wind."},
+        "waiting.get": {"status": "reviewed", "reason": "Check which contacts can proceed before the proposed entry."},
         "route.items": {"status": "reviewed", "reason": "Check the reachable slots in this approach."},
         "next": {"status": "reviewed", "reason": "Identify the first receiver after the wall contact."},
         "iter": {"status": "reviewed", "reason": "Read the projected slots in their flight order."},
